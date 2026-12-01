@@ -1,0 +1,19 @@
+{
+  "name": "rail-animation-kit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/rick-space-study.ts --bundle --format=esm --outfile=rick-space-study.bundle.js",
+    "check": "npm run build && node render-rick-space-study.mjs --check",
+    "render": "npm run build && node render-rick-space-study.mjs"
+  },
+  "dependencies": {
+    "three": "0.175.0",
+    "postprocessing": "6.37.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1",
+    "puppeteer-core": "25.19.0"
+  }
+}
