@@ -36,3 +36,13 @@ npm run qa -- out/rick-space-study/space-cabin-current.mp4 out/rick-space-study/
 审核脚本生成带帧号的黑帧、白帧、冻结和画面突跳报告，以及亮度、饱和度统计和逐帧缩略图。审核其他视频时，换成对应的 MP4 和分镜 JSON，也可以省略 `--meta`。
 
 [上游审核规程](upstream/fahniazz/references/QUALITY_ASSURANCE.md) 另外说明如何让视觉模型审查美术和表演。当前 `npm run qa` 运行本地技术检测。
+
+## 完整上游源码
+
+[`upstream/claude-shorts-skills/`](upstream/claude-shorts-skills/) 是上游提交 `7dfca4c70964270880b3e34922a01ca5faef53a7` 的完整源码快照，含原始目录、示例与许可证。
+
+- [文案制作规范](upstream/claude-shorts-skills/skills/cartoon-3d-short/references/STORYTELLING.md)
+- [导演分镜流程](upstream/claude-shorts-skills/skills/cartoon-3d-short/references/DIRECTOR.md)
+- [上游技能目录](upstream/claude-shorts-skills/skills/) 和 [引擎源码](upstream/claude-shorts-skills/engines/)
+
+导演文档中的 `npm run director -- plan` 面向其配套 Remotion 工程。公开快照带有 Minecraft 导演相关源码，根目录的 Rail 试拍沿用本页的渲染和审核命令。
