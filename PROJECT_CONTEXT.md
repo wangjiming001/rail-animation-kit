@@ -21,6 +21,12 @@
 - [`render-rick-space-study.mjs`](render-rick-space-study.mjs) 调用 Chromium 和 FFmpeg。快速样片的四镜是舱内全景、靠近舱门、拉杆特写和舱外船体。
 - [`examples/lumbar-walk/`](examples/lumbar-walk/) 是正走与倒走的解剖运镜预演，场景由 [`src/lumbar-walk.ts`](src/lumbar-walk.ts) 绘制。复现步骤见 [README](README.md#正走与倒走运镜示例)。
 
+## 上游制作与灯光调试
+
+上游的 [`cartoon-3d-short`](upstream/claude-shorts-skills/skills/cartoon-3d-short/SKILL.md) 有 Rail、Bridge、Palace、Court、Diorama 五套可选模板。按题材选模板，按文案和词轴在 `story.ts` 中安排镜头，参照角色和环境手册制作角色与主道具。腰椎示例的自动分镜只绑定该例的现有素材与镜头接口。
+
+仅调灯光时，使用指定样片的已有场景和机位，固定文案、人物、动作、道具、布景、镜头轨迹及时间表，在同一镜头进度输出 A/B。太空舱视频预演的最近一次灯光改动是 `6100d8f`，前后对照用 `6100d8f^` 和 `6100d8f` 的四镜。
+
 ## 复现和交接
 
 从 [README 的离线示例](README.md#分镜接渲染) 复现 408×726、12 fps、48 帧的四镜样片。生成目录在 `out/`。仓库里的 [`examples/`](examples/) 保存可跨工作区查看的关键帧和对照图。
