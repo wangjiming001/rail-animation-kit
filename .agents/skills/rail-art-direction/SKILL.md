@@ -56,7 +56,7 @@ node render-rick-space-study.mjs --cabin-light-check
 
 ### 太空舱室内灯光（已审核通过）
 
-`src/rick-space-study.ts` 中的 `bright-cabin` 是太空舱试拍默认室内预设。以下为该场景的实际 Three.js 参数。
+`src/rick-space-study.ts` 中的 `bright-cabin` 是通过关键帧审核的太空舱室内基线。以下为该基线的实际 Three.js 参数。独立视频预演的默认布光见下方。
 
 | 灯光或材质 | 参数 |
 |---|---|
@@ -67,3 +67,7 @@ node render-rick-space-study.mjs --cabin-light-check
 | 调色与角色 | 日景调色混合量 `0.42`。`twoTone` 亮面 RGB 为 `(1.82, 1.75, 1.67)`，角色增益 `1.16`，角色暗面系数 `0.72`。 |
 
 在相同的开场帧取样，受光地板平均亮度由 `153` 提高到 `183`，地面投影的取样区由 `45` 到 `50`，均为 8 位图像亮度。审核通过的全景见 `examples/approved-lighting-opening.png`，舱门和拉杆的前后对照见 `examples/lighting-closeups.jpg`。
+
+### 太空舱视频预演
+
+`drawSpacePreview()` 使用 `bright-cabin-preview`。舱内沿用 `bright-cabin` 的主光色、阴影和舱顶补光，主光强度设为 `10.4`，半球补光为 `0.64`。舱门和拉杆各用强度 `5` 和 `8` 的暖白局部补光。舱外单独给船体布光，主光 `6.2`、半球补光 `1.34`、蓝色补光 `2.15`。星空底色沿用原场景，以便看清冰晶与船体轮廓。

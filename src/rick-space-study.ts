@@ -46,6 +46,10 @@ const upperCabinFill=new T.SpotLight('#fff1dd',0,4.5,.66,.80,2);
 upperCabinFill.position.set(-.36,1.77,.64);
 upperCabinFill.target.position.set(.08,2.91,-.87);
 scene.add(upperCabinFill,upperCabinFill.target);
+const controlFill=new T.SpotLight('#fff4ea',0,3.2,.40,.76,2);
+controlFill.position.set(.39,1.60,.52);
+controlFill.target.position.set(.83,1.02,-1.11);
+scene.add(controlFill,controlFill.target);
 const paint=(color:string,map?:T.Texture)=>twoTone(new T.MeshLambertMaterial({color,map}));
 const metal=(color:string,roughness=.38,metalness=.32)=>new T.MeshStandardMaterial({color,roughness,metalness});
 const v=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
@@ -598,12 +602,13 @@ const cabinLightingPresets={
   'cyan-ungraded':{relit:true,key:3.15,ambient:.43,localFill:2.5,grade:0,cardGain:1.03},
   bright:{relit:true,key:6.4,ambient:.48,localFill:1.25,grade:.42,cardGain:1.12},
   'bright-cabin':{relit:true,key:9.3,ambient:.60,localFill:.78,grade:.42,cardGain:1.16},
+  'bright-cabin-preview':{relit:true,key:10.4,ambient:.64,localFill:.78,grade:.42,cardGain:1.16},
 };
 type CabinLighting=keyof typeof cabinLightingPresets;
 function applyCabinLighting(preset:CabinLighting){
   const settings=cabinLightingPresets[preset];
   const {relit}=settings;
-  const brightCabin=preset==='bright-cabin';
+  const brightCabin=preset==='bright-cabin'||preset==='bright-cabin-preview';
   for(const [surface,material] of cabinSurfaces) surface.material=relit?material.relit:material.original;
   key.position.set(relit?-2.7:-3.8,relit?4.6:4.8,relit?1.65:3.05);
   key.color.set(brightCabin?'#fff4e7':preset==='bright'?'#fff0dc':'#ffe4c1');
@@ -614,6 +619,8 @@ function applyCabinLighting(preset:CabinLighting){
   blueLight.intensity=relit?0:1.29;
   hatchFill.intensity=settings.localFill;
   upperCabinFill.intensity=brightCabin?14:0;
+  controlFill.intensity=0;
+  (globe.material as T.MeshBasicMaterial).color.setScalar(1);
   ceilingMaterial.emissiveIntensity=brightCabin?.25:0;
   TONE.uLitCol.value.set(...(brightCabin?[1.82,1.75,1.67] as const:[1.61,1.50,1.42] as const));
   CHAR.uCharShade.value=brightCabin?.72:relit?.68:.86;
@@ -628,6 +635,18 @@ function drawSpaceShot(shot:number,t:number,lighting:CabinLighting='original',fa
   const inCabin=shot<3;
   const skin=face==='porcelain'?porcelainFace:undefined;
   applyCabinLighting(inCabin?lighting:'original');
+  if(lighting==='bright-cabin-preview'){
+    if(inCabin){
+      if(shot===1||shot===2) controlFill.intensity=shot===1?5:8;
+    }else{
+      key.position.set(-3.2,3.8,3.9);
+      key.color.set('#fff1dd');
+      key.intensity=6.2;
+      ambient.intensity=1.34;
+      blueLight.intensity=2.15;
+      (globe.material as T.MeshBasicMaterial).color.setScalar(1.14);
+    }
+  }
   cabin.visible=inCabin;
   outside.visible=!inCabin;
   scene.background=inCabin?new T.Color('#182b43'):spaceBack;
@@ -705,6 +724,6 @@ function drawSpaceShot(shot:number,t:number,lighting:CabinLighting='original',fa
 camera.layers.enable(NOINK);
 noInkFallback(scene);
 function drawSpacePreview(shot:number,t:number){
-  drawSpaceShot(shot,t,'bright-cabin','porcelain',true,true);
+  drawSpaceShot(shot,t,'bright-cabin-preview','porcelain',true,true);
 }
 Object.assign(window,{drawSpaceShot,drawSpacePreview});
