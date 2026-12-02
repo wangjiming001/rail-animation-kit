@@ -25,6 +25,8 @@ npm run director -- validate out/my-story/SCRIPT.md
 
 分镜输出在 `out/director/my-story/`。先看 `review.md` 的逐镜旁白、触发帧、动作、运镜、灯光和道具，`animation-plan.json` 是机器可读计划，`shots.json` 可直接给技术审图。原文变动后，`validate` 会拒绝旧计划。
 
+模型自动分镜时，可加 `--direction '本片的素材和镜头限制'`。已确定旁白分组时，可以传入 `--groups 1,1,1,2`，表示五段旁白分四组，模型继续设计每组的景别、运镜和动作。配合 `--shot-guides` 逐组提供素材提示，可填字符串，或用 `{description, choices}` 限定现有素材和可选运镜。见 [腰椎示例](examples/lumbar-walk/shot-guides.json)。输出目录中的 `model-draft-*.json` 保存模型原稿。使用支持 JSON Schema 的兼容接口时，可设 `RAIL_AI_JSON_SCHEMA=1`。
+
 ### 分镜接渲染
 
 当前 WebGL 示例支持把分镜帧数用到现成太空舱镜头。用映射文件把每个计划镜头的 `id` 对到示例的 `sceneShot`（0–3）。可选的 `from`、`to` 在 0–1 内，取用对应镜头的部分过程。新题材需要按 `review.md` 制作或复用实际角色、道具、场景和动作，再接到渲染器。分镜中的文字描述不会直接改变 WebGL 示例的几何或镜头轨迹。
@@ -52,6 +54,8 @@ node render-lumbar-walk.mjs out/director/lumbar-walk/animation-plan.json
 ```
 
 输出位于 `out/director/lumbar-walk/lumbar-walk.mp4`。给渲染命令追加 `--check` 可只出四张关键帧。
+
+要让这套解剖示例执行计划中的景别和运镜，渲染时加 `--plan-camera`。仍使用四个现有画面阶段，第一镜是侧面纸片人物，可平移、跟拍、推拉或固定机位。三维解剖镜头可环绕。
 
 ## 本地渲染
 

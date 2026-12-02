@@ -3,12 +3,20 @@ import {spawn} from 'node:child_process';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {dirname, join} from 'node:path';
 import puppeteer from 'puppeteer-core';
-import {railSchedule} from './scripts/story-plan.mjs';
+import {moves, railSchedule, sizes} from './scripts/story-plan.mjs';
 
 const planPath=process.argv[2];
-if(!planPath) throw new Error('Usage: node render-lumbar-walk.mjs animation-plan.json [--check]');
+if(!planPath) throw new Error('Usage: node render-lumbar-walk.mjs animation-plan.json [--check] [--plan-camera]');
 const plan=JSON.parse(await readFile(planPath,'utf8'));
 const schedule=railSchedule(plan,[0,1,2,3].map((sceneShot)=>({id:sceneShot+1,sceneShot})));
+const planCamera=process.argv.includes('--plan-camera');
+if(planCamera){
+  for(const shot of plan.shots){
+    if(!moves.includes(shot.move)||!sizes.includes(shot.size)||shot.id===1&&shot.move==='orbit') {
+      throw new Error(`镜头 ${shot.id} 使用了当前素材无法执行的景别或运镜。`);
+    }
+  }
+}
 const folder=dirname(planPath);
 await mkdir(folder,{recursive:true});
 const browser=await puppeteer.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,pipe:true,
@@ -21,10 +29,12 @@ try{
   await page.addScriptTag({type:'module',path:'lumbar-walk.bundle.js'});
   await page.waitForFunction(()=>typeof window.drawLumbar==='function');
   async function draw(shot,t,frame,format){
-    const image=await page.evaluate((shot,t,seconds,format)=>{
-      window.drawLumbar(shot,t,seconds);
+    const {size,move}=plan.shots[shot-1];
+    const cue=planCamera?{size,move}:null;
+    const image=await page.evaluate((shot,t,seconds,format,cue)=>{
+      window.drawLumbar(shot,t,seconds,cue);
       return document.querySelector('canvas').toDataURL(format,.94).split(',')[1];
-    },shot,t,frame/plan.fps,format);
+    },shot,t,frame/plan.fps,format,cue);
     return Buffer.from(image,'base64');
   }
   if(process.argv.includes('--check')){
