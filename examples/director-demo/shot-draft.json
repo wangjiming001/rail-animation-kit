@@ -1,0 +1,8 @@
+{
+  "shots": [
+    {"firstBeat": 1, "lastBeat": 1, "cue": "亮起警告", "scene": "太空舱", "subject": "值班屏和三位船员", "action": "在船员反应前让观众读到红色警告", "size": "wide", "move": "push", "lighting": "明亮舱壁，警告屏是画面中的红色焦点", "props": ["值班屏"]},
+    {"firstBeat": 2, "lastBeat": 2, "cue": "漂到", "scene": "舱门边", "subject": "新人", "action": "跟着新人横移到舱门，视线落在门边的操作区", "size": "medium", "move": "track", "lighting": "青色补光收在舱门附近", "props": ["舱门"]},
+    {"firstBeat": 3, "lastBeat": 3, "cue": "拉下拉杆", "scene": "操作面板", "subject": "手和拉杆", "action": "拍清握住拉杆、拉杆转动和红灯亮起", "size": "detail", "move": "push", "lighting": "侧光划过把手边缘", "props": ["拉杆", "指示灯"]},
+    {"firstBeat": 4, "lastBeat": 4, "cue": "闪了一下", "scene": "飞船外部", "subject": "船体和飞散的碎冰", "action": "让碎冰离开船体后进入亮处", "size": "wide", "move": "pull", "lighting": "冷背景和亮色冰晶", "props": ["船体", "冰晶"]}
+  ]
+}

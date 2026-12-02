@@ -1,0 +1,6 @@
+[
+  {"id": 1, "sceneShot": 0},
+  {"id": 2, "sceneShot": 1},
+  {"id": 3, "sceneShot": 2, "from": 0.1, "to": 0.84},
+  {"id": 4, "sceneShot": 3}
+]

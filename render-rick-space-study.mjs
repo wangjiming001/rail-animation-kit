@@ -1,12 +1,22 @@
 import {readFile,mkdir} from 'node:fs/promises';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
+import {dirname, join} from 'node:path';
+import {parseArgs} from 'node:util';
 import puppeteer from 'puppeteer-core';
+import {railSchedule} from './scripts/story-plan.mjs';
 
-const output = 'out/rick-space-study/space-cabin-current.mp4';
-const fps = 24;
-const durations = [51,52,33,54];
-await mkdir('out/rick-space-study',{recursive:true});
+const {values: options} = parseArgs({strict: false, options: {
+  plan: {type: 'string'}, map: {type: 'string'}, output: {type: 'string'},
+}});
+if (Boolean(options.plan) !== Boolean(options.map)) throw new Error('按分镜渲染时请同时传入 --plan 和 --map。');
+const plan = options.plan ? JSON.parse(await readFile(options.plan, 'utf8')) : undefined;
+const schedule = plan
+  ? railSchedule(plan, JSON.parse(await readFile(options.map, 'utf8')))
+  : [51,52,33,54].map((frames, sceneShot) => ({frames, sceneShot, from: 0, to: 1}));
+const fps = plan?.fps ?? 24;
+const output = options.output ?? (options.plan ? join(dirname(options.plan), 'rail-preview.mp4') : 'out/rick-space-study/space-cabin-current.mp4');
+await mkdir(dirname(output),{recursive:true});
 let browser;
 let encoder;
 try{
@@ -76,14 +86,15 @@ try{
   encoder=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','pipe:0',
     '-an','-c:v','libx264','-preset','fast','-crf','17','-pix_fmt','yuv420p','-movflags','+faststart',output],{stdio:['pipe','inherit','inherit']});
   const encoded=once(encoder,'close');
-  for(const [index,count] of durations.entries()){
+  for(const [index,{sceneShot,frames:count,from,to}] of schedule.entries()){
     for(let frame=0;frame<count;frame++){
-      const jpg=await page.evaluate((index,t)=>{
-        window.drawSpacePreview(index,t);
+      const t = count === 1 ? from : from + (to - from) * (frame / (count - 1));
+      const jpg=await page.evaluate((shot,t)=>{
+        window.drawSpacePreview(shot,t);
         return document.querySelector('canvas').toDataURL('image/jpeg',.93).split(',')[1];
-      },index,frame/(count-1));
+      },sceneShot,t);
       if (!encoder.stdin.write(Buffer.from(jpg,'base64'))) await once(encoder.stdin,'drain');
-      if(frame===0||((frame+1)%12===0)) console.log(`Shot ${index+1}/4 · ${frame+1}/${count}`);
+      if(frame===0||((frame+1)%12===0)) console.log(`Shot ${index+1}/${schedule.length} · ${frame+1}/${count}`);
     }
   }
   encoder.stdin.end();

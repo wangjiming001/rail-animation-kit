@@ -6,6 +6,9 @@
   "scripts": {
     "build": "esbuild src/rick-space-study.ts --bundle --format=esm --outfile=rick-space-study.bundle.js",
     "check": "npm run build && node render-rick-space-study.mjs --check",
+    "script": "node scripts/story-pipeline.mjs script",
+    "director": "node scripts/story-pipeline.mjs director",
+    "test": "node --test scripts/story-plan.test.mjs",
     "render": "npm run build && node render-rick-space-study.mjs",
     "qa": "python3 upstream/fahniazz/templates/scripts/short_qa.py"
   },

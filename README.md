@@ -10,6 +10,35 @@
 - `examples/` 包含本项目自渲染的审核画面。
 - [上游 Rail 模板与审图代码](upstream/fahniazz/README.md) 收录原始模块、技术筛查和美术审核规则。
 
+## 新文案到导演分镜
+
+先写一份 `BRIEF.md`，注明题材、语言、目标时长和希望观众看到的关键动作。`script` 写稿，`director` 根据旁白拆镜并校验。两条命令默认调用已登录的 Codex CLI，也可用 `RAIL_AI_BASE_URL`（填到 `/v1` 或服务商给出的兼容入口）、`RAIL_AI_MODEL` 和 `RAIL_AI_API_KEY` 配置兼容模型。密钥从环境变量读取。
+
+```sh
+npm run script -- BRIEF.md --fiction --seconds 30 --out out/my-story/SCRIPT.md
+npm run director -- plan out/my-story/SCRIPT.md --seconds 30
+npm run director -- validate out/my-story/SCRIPT.md
+```
+
+纪实题材用 `--sources sources.json` 提供资料，格式为 `[{"title":"资料名","url":"https://example.com","note":"资料中可核对的内容"}]`。有现成旁白时直接从 `director plan` 开始，Markdown 可把源稿正文放在 `## 旁白` 下，一段一行。给 `plan` 和 `validate` 都加上 `--words words.json` 可用录音词轴对齐，格式是 `[{"w":"词","s":0.1,"e":0.3}]`，单位为秒。词轴模式以录音长度为准，估时模式用 `--seconds` 指定目标时长。两条生成命令都可以用 `--draft 文件.json` 导入草案，跳过模型调用。
+
+分镜输出在 `out/director/my-story/`。先看 `review.md` 的逐镜旁白、触发帧、动作、运镜、灯光和道具，`animation-plan.json` 是机器可读计划，`shots.json` 可直接给技术审图。原文变动后，`validate` 会拒绝旧计划。
+
+### 分镜接渲染
+
+当前 WebGL 示例支持把分镜帧数用到现成太空舱镜头。用映射文件把每个计划镜头的 `id` 对到示例的 `sceneShot`（0–3）。可选的 `from`、`to` 在 0–1 内，取用对应镜头的部分过程。新题材需要按 `review.md` 制作或复用实际角色、道具、场景和动作，再接到渲染器。分镜中的文字描述不会直接改变 WebGL 示例的几何或镜头轨迹。
+
+下面是无需模型密钥的四镜复现，复用了仓库中审核通过的灯光和道具：
+
+```sh
+npm run script -- examples/director-demo/BRIEF.md --fiction --draft examples/director-demo/script-draft.json --out out/director-demo/SCRIPT.md
+npm run director -- plan out/director-demo/SCRIPT.md --draft examples/director-demo/shot-draft.json --seconds 4 --fps 12
+npm run director -- validate out/director-demo/SCRIPT.md
+npm run render -- --plan out/director/director-demo/animation-plan.json --map examples/director-demo/scene-map.json
+```
+
+视频写入 `out/director/director-demo/rail-preview.mp4`。可用 `--output 路径.mp4` 指定位置。
+
 ## 本地渲染
 
 需要 Node.js 24、npm、Chromium 和 FFmpeg。Linux 默认查找 `/usr/bin/chromium`。其他安装位置请设置环境变量 `CHROMIUM_PATH`。
@@ -45,4 +74,4 @@ npm run qa -- out/rick-space-study/space-cabin-current.mp4 out/rick-space-study/
 - [导演分镜流程](upstream/claude-shorts-skills/skills/cartoon-3d-short/references/DIRECTOR.md)
 - [上游技能目录](upstream/claude-shorts-skills/skills/) 和 [引擎源码](upstream/claude-shorts-skills/engines/)
 
-导演文档中的 `npm run director -- plan` 面向其配套 Remotion 工程。公开快照带有 Minecraft 导演相关源码，根目录的 Rail 试拍沿用本页的渲染和审核命令。
+上游导演文档描述的是配套 Remotion 工程。仓库根目录的同名命令是本项目依照公开规范编写的 Rail 分镜入口，使用本页的参数和输出格式。
