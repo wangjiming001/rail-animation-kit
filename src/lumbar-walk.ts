@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {buildLumbarPelvis, tube} from './anatomy-models';
 import {ctex} from './rail-kit/paint';
+import {bodySide, Pen, type Outfit, type SideOpts} from './rail-kit/toon';
 
 const width=432, height=768, viewWidth=374, viewHeight=228;
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -60,7 +61,55 @@ const ends=[.52,.10,.10,.43];
 const spans=[5.0,5.0,3.34,4.75];
 const endSpans=[4.85,4.41,3.06,5.03];
 
-function panel(y:number,backward:boolean,shot:number,t:number,seconds:number){
+const walker:Outfit={jacket:'#6fb5a1',pants:'#a4a9c1',boots:'#e6d4ae',buttons:'#eee3b3',hat:'cap',cap:'#da915d',skin:'#fff1e3'};
+const gaitScale=.173;
+const halfStride=113;
+const stance=.60;
+const travelPerCycle=2*halfStride*gaitScale/stance;
+
+function walkPose(progress:number,direction:number):NonNullable<SideOpts['staged']>{
+  function foot(offset:number) {
+    const phase=(progress+offset)%1;
+    if(phase<stance){
+      const contact=phase/stance;
+      const pitch=direction===-1?23:-18;
+      return {x:direction*halfStride*(1-2*contact),lift:0,pitch:pitch*(1-ease(contact/.30))-.8*pitch*ease((contact-.70)/.30)};
+    }
+    const swing=(phase-stance)/(1-stance);
+    return {x:direction*halfStride*(2*ease(swing)-1),lift:57*Math.sin(Math.PI*swing),pitch:direction*(13-29*ease(swing))};
+  }
+  return {hipDrop:12+10*Math.cos(progress*4*Math.PI),lean:direction===1?5:1,near:foot(0),far:foot(.5)};
+}
+
+function drawWalker(y:number,backward:boolean,t:number){
+  const direction=backward?-1:1;
+  const cycle=ease((t-.03)/.88);
+  const x=216+direction*(cycle-.5)*travelPerCycle;
+  const ground=y+186;
+  const stage=ctx.createLinearGradient(0,y,0,y+viewHeight);
+  stage.addColorStop(0,'#224451');stage.addColorStop(1,'#18333e');
+  ctx.fillStyle=stage;ctx.fillRect(28,y,viewWidth,viewHeight);
+  ctx.strokeStyle='#587680';ctx.lineWidth=1.25;
+  ctx.beginPath();ctx.moveTo(67,ground);ctx.lineTo(365,ground);ctx.stroke();
+  for(let marker=80;marker<=352;marker+=34){
+    ctx.beginPath();ctx.moveTo(marker,ground+5);ctx.lineTo(marker,ground+11);ctx.stroke();
+  }
+  ctx.fillStyle='#132631aa';ctx.beginPath();ctx.ellipse(x,ground+1,22,4,0,0,2*Math.PI);ctx.fill();
+  ctx.save();
+  ctx.translate(x-300*gaitScale,ground-975*gaitScale);
+  ctx.scale(gaitScale,gaitScale);
+  bodySide(new Pen(ctx),walker,{seed:21,mode:'stand',expr:'neutral',staged:walkPose(cycle+.002,direction),blink:t>.18&&t<.22});
+  ctx.restore();
+  if(t>.72){
+    const highlight=ease((t-.72)/.20);
+    ctx.strokeStyle=backward?gold:sea;
+    ctx.globalAlpha=highlight*.85;ctx.lineWidth=1.7;
+    ctx.beginPath();ctx.arc(x-8,ground-61,11+4*highlight,0,Math.PI*2);ctx.stroke();
+    ctx.globalAlpha=1;
+  }
+}
+
+function anatomyView(backward:boolean,shot:number,t:number,seconds:number){
   const index=shot-1;
   const move=ease(t);
   const angle=mix(angles[index],ends[index],move);
@@ -84,12 +133,18 @@ function panel(y:number,backward:boolean,shot:number,t:number,seconds:number){
   muscleMat.opacity=reveal*(backward?.93:.61);
   muscleMat.emissiveIntensity=(backward?.62:.26)+.16*(.5+.5*Math.cos(phase));
   renderer.render(scene,camera);
+}
 
+function panel(y:number,backward:boolean,shot:number,t:number,seconds:number){
   const tone=backward?gold:sea;
   const x=28;
   ctx.save();
   ctx.beginPath();ctx.roundRect(x,y,viewWidth,viewHeight,16);ctx.clip();
-  ctx.drawImage(renderer.domElement,x,y);
+  if(shot===1) drawWalker(y,backward,t);
+  else {
+    anatomyView(backward,shot,t,seconds);
+    ctx.drawImage(renderer.domElement,x,y);
+  }
   ctx.restore();
   ctx.strokeStyle='#41616e';ctx.lineWidth=1;
   ctx.beginPath();ctx.roundRect(x,y,viewWidth,viewHeight,16);ctx.stroke();
@@ -102,12 +157,12 @@ function panel(y:number,backward:boolean,shot:number,t:number,seconds:number){
 function drawLumbar(shot:number,t:number,seconds:number){
   ctx.drawImage(paper.image,0,0,width,height);
   text('倒着走，腰背怎么发力？',28,60,31,white,800);
-  const context=['同一视角 · 两种方向','绕到腰背 · 看见发力区域','推近腰椎 · 深层稳定肌群','回到全貌 · 研究发现'][shot-1];
+  const context=['同一个人 · 两种方向','切到腰背 · 看见发力区域','推近腰椎 · 深层稳定肌群','回到全貌 · 研究发现'][shot-1];
   text(context,29,93,17,soft);
   panel(119,false,shot,t,seconds);
   panel(364,true,shot,t,seconds);
   const notes=[
-    ['同一机位，看骨盆与腰椎的配合','箭头标记行走方向。'],
+    ['两组人物都面向右边','往前走与往后走，由实际位移区分。'],
     ['方向一变，肌肉参与方式也变了','青色和金色标出腰背两侧的示意区域。'],
     ['倒走时，一些深层稳定肌参与更多','亮度变化用来提示参与方式。'],
     t<.58?['小研究观察到训练后的当下改善','研究对象为特定类型的慢性腰痛患者。']:['长期效果仍需研究','研究来源 · Chan 等，PLOS ONE 2025'],

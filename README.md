@@ -42,7 +42,7 @@ npm run render -- --plan out/director/director-demo/animation-plan.json --map ex
 
 ### 正走与倒走运镜示例
 
-使用 [腰椎与骨盆文案](examples/lumbar-walk/SCRIPT.md) 和同角度的上下对照。四镜依次定机位对比、绕到腰背、推近示意肌群、拉回呈现研究结果。步态和肌群颜色均为示意。
+使用 [腰椎与骨盆文案](examples/lumbar-walk/SCRIPT.md) 和同角度的上下对照。先由同一个 Rail 角色演示两种走法，再切到腰椎和骨盆、推近示意肌群、拉回呈现研究结果。步态和肌群颜色均为示意。
 
 ```sh
 npm run director -- plan examples/lumbar-walk/SCRIPT.md --draft examples/lumbar-walk/shot-draft.json --seconds 30 --fps 15
