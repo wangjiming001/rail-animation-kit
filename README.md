@@ -8,6 +8,7 @@
 - `src/rail-kit/` 包含纸片角色、描边、材质和调色模块。
 - `src/rick-space-study.ts` 是 WebGL 试拍。默认使用审核通过的灯光、道具和选定的脸型。
 - `examples/` 包含本项目自渲染的审核画面。
+- [上游 Rail 模板与审图代码](upstream/fahniazz/README.md) 收录原始模块、技术筛查和美术审核规则。
 
 ## 本地渲染
 
@@ -22,3 +23,16 @@ npm run render
 关键帧保存在 `out/rick-space-study/current-look/`，完整试拍保存在 `out/rick-space-study/space-cabin-current.mp4`。
 
 上传到 GitHub 时，解压后提交目录里的文件和子目录，包括隐藏的 `.agents/`。
+
+## 自动技术审图
+
+需要 Python 3、NumPy、Pillow、FFmpeg 和 FFprobe。先安装 Python 依赖，再运行 `npm run render` 生成试拍 MP4。
+
+```sh
+python3 -m pip install numpy pillow
+npm run qa -- out/rick-space-study/space-cabin-current.mp4 out/rick-space-study/qa --meta examples/space-cabin-shots.json
+```
+
+审核脚本生成带帧号的黑帧、白帧、冻结和画面突跳报告，以及亮度、饱和度统计和逐帧缩略图。审核其他视频时，换成对应的 MP4 和分镜 JSON，也可以省略 `--meta`。
+
+[上游审核规程](upstream/fahniazz/references/QUALITY_ASSURANCE.md) 另外说明如何让视觉模型审查美术和表演。当前 `npm run qa` 运行本地技术检测。

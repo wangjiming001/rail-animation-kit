@@ -6,7 +6,8 @@
   "scripts": {
     "build": "esbuild src/rick-space-study.ts --bundle --format=esm --outfile=rick-space-study.bundle.js",
     "check": "npm run build && node render-rick-space-study.mjs --check",
-    "render": "npm run build && node render-rick-space-study.mjs"
+    "render": "npm run build && node render-rick-space-study.mjs",
+    "qa": "python3 upstream/fahniazz/templates/scripts/short_qa.py"
   },
   "dependencies": {
     "three": "0.175.0",
