@@ -4,6 +4,7 @@
 
 ## 入口
 
+- [项目交接](PROJECT_CONTEXT.md) 和 [逐轮调试记录](TUNING_LOG.md) 记录当前版本、已通过的设置和试过的方案。
 - [Rail 美术技能](.agents/skills/rail-art-direction/SKILL.md) 记录道具造型、灯光流程、审核方法和 `bright-cabin` 参数。
 - `src/rail-kit/` 包含纸片角色、描边、材质和调色模块。
 - `src/rick-space-study.ts` 是 WebGL 试拍。默认使用审核通过的灯光、道具和选定的脸型。
