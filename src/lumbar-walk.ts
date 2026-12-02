@@ -1,0 +1,121 @@
+import * as T from 'three';
+import {buildLumbarPelvis, tube} from './anatomy-models';
+import {ctex} from './rail-kit/paint';
+
+const width=432, height=768, viewWidth=374, viewHeight=228;
+const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(viewWidth,viewHeight);
+renderer.toneMapping=T.NeutralToneMapping;
+const scene=new T.Scene();
+scene.background=new T.Color('#1a3442');
+const camera=new T.OrthographicCamera(-1,1,1,-1,.1,40);
+const key=new T.DirectionalLight('#ffe9c9',3.1);
+key.position.set(-3.0,5.0,-5.2);
+const rim=new T.DirectionalLight('#94dfe9',1.42);
+rim.position.set(4.2,2.7,2.4);
+scene.add(key,rim,new T.HemisphereLight('#fbf4e6','#6d8299',1.35));
+
+const {pelvis,lowerSpine,staticFemurs}=buildLumbarPelvis();
+for (const femur of staticFemurs) femur.visible=false;
+scene.add(pelvis);
+const muscleMat=new T.MeshStandardMaterial({color:'#e6ac65',emissive:'#7f361f',roughness:.78,transparent:true});
+const bands=new T.Group();
+lowerSpine.add(bands);
+for (const side of [-1,1]) {
+  for (const [index,y] of [1.46,1.8,2.14,2.48,2.81].entries()) {
+    const z=-.81+index*.044;
+    tube([[side*.46,y,z],[side*.32,y+.17,z-.13],[side*.17,y+.35,z-.12]],.061,muscleMat,bands);
+    tube([[side*.37,y+.025,z-.025],[side*.26,y+.19,z-.16],[side*.14,y+.30,z-.13]],.036,muscleMat,bands);
+  }
+}
+
+const paper=ctex('lumbar-editorial-background',width,height,(g,random)=>{
+  const gradient=g.createLinearGradient(0,0,width,height);
+  gradient.addColorStop(0,'#152732');gradient.addColorStop(.55,'#10202c');gradient.addColorStop(1,'#132c38');
+  g.fillStyle=gradient;g.fillRect(0,0,width,height);
+  for(let i=0;i<3600;i++){
+    g.fillStyle=i%3?'rgba(131,215,228,.028)':'rgba(246,215,163,.038)';
+    g.fillRect(random()*width,random()*height,1.3,1.3);
+  }
+});
+const output=document.createElement('canvas');
+output.width=width;output.height=height;
+document.body.append(output);
+const ctx=output.getContext('2d')!;
+
+const sea='#8ce0dd',gold='#ffca8f',white='#fff5e9',soft='#bad3db';
+function text(value:string,x:number,y:number,size:number,color:string,weight=600){
+  ctx.font=`${weight} ${size}px "Noto Sans CJK SC", sans-serif`;
+  ctx.fillStyle=color;ctx.fillText(value,x,y);
+}
+function arrow(x:number,y:number,dir:number,color:string){
+  ctx.strokeStyle=color;ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(x-dir*14,y);ctx.lineTo(x+dir*16,y);
+  ctx.moveTo(x+dir*9,y-6);ctx.lineTo(x+dir*16,y);ctx.lineTo(x+dir*9,y+6);ctx.stroke();
+}
+const ease=(x:number)=>T.MathUtils.smoothstep(x,0,1);
+const mix=T.MathUtils.lerp;
+const angles=[.52,.52,.10,.10];
+const ends=[.52,.10,.10,.43];
+const spans=[5.0,5.0,3.34,4.75];
+const endSpans=[4.85,4.41,3.06,5.03];
+
+function panel(y:number,backward:boolean,shot:number,t:number,seconds:number){
+  const index=shot-1;
+  const move=ease(t);
+  const angle=mix(angles[index],ends[index],move);
+  const span=mix(spans[index],endSpans[index],move);
+  const aim=shot===3?2.17:shot===4?mix(1.86,1.23,move):1.19;
+  camera.left=-span*viewWidth/viewHeight/2;camera.right=-camera.left;
+  camera.top=span/2;camera.bottom=-camera.top;
+  camera.position.set(Math.sin(angle)*9,aim+1.24,-Math.cos(angle)*9);
+  camera.lookAt(0,aim,-.26);
+  camera.updateProjectionMatrix();
+
+  const phase=seconds*Math.PI*2/1.48+(backward?.40:0);
+  const sway=Math.sin(phase), step=Math.sin(2*phase);
+  pelvis.rotation.set(.035*step,(backward?-.048:.057)*sway,.048*sway);
+  pelvis.position.y=.026*Math.cos(2*phase);
+  lowerSpine.rotation.set((backward?-.023:.023)*step,-.026*sway,-.036*sway);
+  const reveal=shot===1?0:shot===2?ease((t-.30)/.62):shot===3?1:1-ease(t);
+  bands.visible=reveal>.005;
+  muscleMat.color.set(backward?'#e9a063':'#67c6c8');
+  muscleMat.emissive.set(backward?'#9c4927':'#24565a');
+  muscleMat.opacity=reveal*(backward?.93:.61);
+  muscleMat.emissiveIntensity=(backward?.62:.26)+.16*(.5+.5*Math.cos(phase));
+  renderer.render(scene,camera);
+
+  const tone=backward?gold:sea;
+  const x=28;
+  ctx.save();
+  ctx.beginPath();ctx.roundRect(x,y,viewWidth,viewHeight,16);ctx.clip();
+  ctx.drawImage(renderer.domElement,x,y);
+  ctx.restore();
+  ctx.strokeStyle='#41616e';ctx.lineWidth=1;
+  ctx.beginPath();ctx.roundRect(x,y,viewWidth,viewHeight,16);ctx.stroke();
+  const label=backward?'倒着走':'向前走';
+  ctx.fillStyle='#163039';ctx.beginPath();ctx.roundRect(x+12,y+10,95,29,10);ctx.fill();
+  text(label,x+23,y+31,16,tone,700);
+  arrow(370,y+25,backward?-1:1,tone);
+}
+
+function drawLumbar(shot:number,t:number,seconds:number){
+  ctx.drawImage(paper.image,0,0,width,height);
+  text('倒着走，腰背怎么发力？',28,60,31,white,800);
+  const context=['同一视角 · 两种方向','绕到腰背 · 看见发力区域','推近腰椎 · 深层稳定肌群','回到全貌 · 研究发现'][shot-1];
+  text(context,29,93,17,soft);
+  panel(119,false,shot,t,seconds);
+  panel(364,true,shot,t,seconds);
+  const notes=[
+    ['同一机位，看骨盆与腰椎的配合','箭头标记行走方向。'],
+    ['方向一变，肌肉参与方式也变了','青色和金色标出腰背两侧的示意区域。'],
+    ['倒走时，一些深层稳定肌参与更多','亮度变化用来提示参与方式。'],
+    t<.58?['小研究观察到训练后的当下改善','研究对象为特定类型的慢性腰痛患者。']:['长期效果仍需研究','研究来源 · Chan 等，PLOS ONE 2025'],
+  ];
+  text(notes[shot-1][0],28,640,20,white,800);
+  text(notes[shot-1][1],28,673,15,soft);
+  ctx.fillStyle='#3a5b67';ctx.fillRect(28,696,376,1);
+  text('动作与肌肉高亮为示意',28,727,14,soft);
+}
+
+Object.assign(window,{drawLumbar});

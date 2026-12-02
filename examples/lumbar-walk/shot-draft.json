@@ -1,0 +1,8 @@
+{
+  "shots": [
+    {"firstBeat":1,"lastBeat":1,"cue":"往后走两步","scene":"上下对照解剖台","subject":"同一组腰椎和骨盆","action":"同步显示两组轻微摆动，方向箭头相反，保持相同观察机位","size":"medium","move":"hold","lighting":"暖白骨面和蓝绿色轮廓","props":["方向箭头"]},
+    {"firstBeat":2,"lastBeat":2,"cue":"发力的方式也变了","scene":"同机位对照","subject":"腰椎与骨盆连接区域","action":"两台同步绕向背面，逐步让腰背两侧参与区域显现","size":"close","move":"orbit","lighting":"淡金和青色标出示意区域","props":[]},
+    {"firstBeat":3,"lastBeat":3,"cue":"深层肌肉参与得更多","scene":"腰椎背面特写","subject":"腰椎两侧的深层稳定肌群","action":"推近腰椎和骶骨上缘，金色分段亮起提示参与方式","size":"detail","move":"push","lighting":"金色局部区域，周围骨面仍可见","props":[]},
+    {"firstBeat":4,"lastBeat":5,"cue":"疼痛减轻了","scene":"研究结论","subject":"腰椎和骨盆","action":"从特写拉回全貌，依次显示研究的即刻发现与长期效果待研究","size":"medium","move":"pull","lighting":"收弱金色提示，保持骨面清楚","props":[]}
+  ]
+}

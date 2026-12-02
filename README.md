@@ -40,6 +40,19 @@ npm run render -- --plan out/director/director-demo/animation-plan.json --map ex
 
 视频写入 `out/director/director-demo/rail-preview.mp4`。可用 `--output 路径.mp4` 指定位置。
 
+### 正走与倒走运镜示例
+
+使用 [腰椎与骨盆文案](examples/lumbar-walk/SCRIPT.md) 和同角度的上下对照。四镜依次定机位对比、绕到腰背、推近示意肌群、拉回呈现研究结果。步态和肌群颜色均为示意。
+
+```sh
+npm run director -- plan examples/lumbar-walk/SCRIPT.md --draft examples/lumbar-walk/shot-draft.json --seconds 30 --fps 15
+npm run director -- validate examples/lumbar-walk/SCRIPT.md
+node_modules/.bin/esbuild src/lumbar-walk.ts --bundle --format=esm --outfile=lumbar-walk.bundle.js
+node render-lumbar-walk.mjs out/director/lumbar-walk/animation-plan.json
+```
+
+输出位于 `out/director/lumbar-walk/lumbar-walk.mp4`。给渲染命令追加 `--check` 可只出四张关键帧。
+
 ## 本地渲染
 
 需要 Node.js 24、npm、Chromium 和 FFmpeg。Linux 默认查找 `/usr/bin/chromium`。其他安装位置请设置环境变量 `CHROMIUM_PATH`。

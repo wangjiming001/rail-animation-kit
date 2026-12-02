@@ -19,6 +19,7 @@
 - [`src/rail-kit/`](src/rail-kit/) 是共享绘制模块。角色纸片材质、`twoTone` 和标准材质对光源的响应不同。
 - [`scripts/story-pipeline.mjs`](scripts/story-pipeline.mjs) 写文案和导演计划，[`scripts/story-plan.mjs`](scripts/story-plan.mjs) 校验分镜并生成渲染时间表。新故事要把分镜绑定到实际可执行的场景和动作。
 - [`render-rick-space-study.mjs`](render-rick-space-study.mjs) 调用 Chromium 和 FFmpeg。快速样片的四镜是舱内全景、靠近舱门、拉杆特写和舱外船体。
+- [`examples/lumbar-walk/`](examples/lumbar-walk/) 是正走与倒走的解剖运镜预演，场景由 [`src/lumbar-walk.ts`](src/lumbar-walk.ts) 绘制。复现步骤见 [README](README.md#正走与倒走运镜示例)。
 
 ## 复现和交接
 
