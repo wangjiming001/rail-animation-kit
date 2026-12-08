@@ -24,7 +24,7 @@ if(process.env.CHECK_FRAMES){
  for(const frame of process.env.CHECK_FRAMES.split(',').map(Number))await renderStill({...opts,composition,frame,output:path.join(folder,'F'+frame+'.png')});
 } else {
  const pending=path.join(folder,'picture-pending.mp4');
- await renderMedia({...opts,composition,codec:'h264',crf:17,concurrency:4,outputLocation:pending,onProgress:({renderedFrames:f})=>{if(f%60===0)console.log('frame',f)}});
+ await renderMedia({...opts,composition,codec:'h264',crf:17,concurrency:3,outputLocation:pending,onProgress:({renderedFrames:f})=>{if(f%60===0)console.log('frame',f)}});
  if(plan.setConfig.characterFit?.solid==='top-hat.v1'){if(volume.size!==plan.frames)throw Error('人物体积记录未覆盖全片');fs.writeFileSync(path.join(folder,'role-volume.json'),JSON.stringify([...volume.values()].sort((a,b)=>a.f-b.f),null,2));}
  fs.writeFileSync(path.join(folder,'render-trace.json'),JSON.stringify([...traces.values()].sort((a,b)=>a.f-b.f),null,2));
  fs.renameSync(pending,path.join(folder,'picture.mp4'));

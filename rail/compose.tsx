@@ -1,4 +1,5 @@
 import {performanceAt} from './performance.mjs';
+import {contour as PAN_OUTER,neckPose,headPropClearance,requireClearance} from './head-rig.mjs';
 import React,{useMemo,useState,useEffect} from 'react';
 import * as T from 'three';
 import {useThree} from '@react-three/fiber';
@@ -9,7 +10,6 @@ const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 const ease=(x:number)=>{const t=clamp(x);return t*t*(3-2*t)};
 const phase=(f:number,a:number,b:number)=>ease((f-a)/(b-a));
 function curve(f:number,k:number[][]){for(let i=1;i<k.length;i++){if(f<=k[i][0]){const [a,y]=k[i-1], [b,z]=k[i]; return y+(z-y)*clamp((f-a)/(b-a))}}return k.at(-1)![1];}
-const PAN_OUTER=[[0,-.142],[.26,-.142],[.39,-.125],[.47,-.088],[.54,-.026],[.56,.014]];
 const PALM_X=.505,PALM_Z=.07,PALM_H=.037;
 const SUPPORT_Y=curve(Math.hypot(PALM_X,PALM_Z),PAN_OUTER);
 let promise:Promise<Record<string,T.Texture>>|undefined;
@@ -217,14 +217,16 @@ function make(p:any,tx:Record<string,T.Texture>){
  }
  // Existing SVG artwork mapped onto a shallow, open 3D bowl, not a vertical card.
  const prop=new T.Group();g.add(prop);
+ const shape=p.handledProp; const dish=shape?.style==='white-saucer';
+ if(shape)prop.scale.fromArray(shape.scale);
  const lathe=(profile:number[][],mat:T.Material)=>mesh(prop,new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),64),mat);
  const surface=[ [0,-.110],[.18,-.110],[.33,-.095],[.43,-.064],[.50,-.026],[.55,.016] ];
- lathe(PAN_OUTER,new T.MeshLambertMaterial({color:'#293347',side:T.DoubleSide}));
+ lathe(PAN_OUTER,new T.MeshLambertMaterial({color:dish?'#c8bec0':'#293347',side:T.DoubleSide}));
  const bowl=new T.LatheGeometry(surface.map(([r,h])=>new T.Vector2(r,h)),64);
  const uv=bowl.attributes.uv, pos=bowl.attributes.position;
  for(let i=0;i<uv.count;i++)uv.setXY(i,(156+145*pos.getX(i)/.55)/314,1-(96+85*pos.getZ(i)/.55)/228);
  uv.needsUpdate=true;
- const bowlMat=new T.MeshLambertMaterial({map:tx.hero,side:T.DoubleSide});
+ const bowlMat=new T.MeshLambertMaterial({map:dish?null:tx.hero,color:dish?'#f3e5d4':'#ffffff',side:T.DoubleSide});
  if(p.propTreatment==='grain-focus-v1')bowlMat.onBeforeCompile=q=>{
   q.fragmentShader=q.fragmentShader.replace('#include <map_fragment>',`
     #include <map_fragment>
@@ -234,9 +236,9 @@ function make(p:any,tx:Record<string,T.Texture>){
   `);
  };
  mesh(prop,bowl,bowlMat);
- const rim=mesh(prop,new T.TorusGeometry(.554,.017,12,80),lit('#7F8C9D'),0,.015,0);rim.rotation.x=Math.PI/2;
- const grains=Array.from({length:23},(_,i)=>mesh(prop,new T.IcosahedronGeometry(.012+(i%4)*.004,0),lit(['#93887E','#526075','#B09571','#57475C'][i%4]),0,0,0));
- const nugget=mesh(prop,new T.DodecahedronGeometry(.057,0),new T.MeshPhongMaterial({color:'#FFC63D',shininess:45,emissive:'#B5660C',emissiveIntensity:.34}));nugget.scale.set(1.12,.75,.92);
+ const rim=mesh(prop,new T.TorusGeometry(.554,.017,12,80),lit(dish?'#fff0d8':'#7F8C9D'),0,.015,0);rim.rotation.x=Math.PI/2;
+ const grains=Array.from({length:dish?0:23},(_,i)=>mesh(prop,new T.IcosahedronGeometry(.012+(i%4)*.004,0),lit(['#93887E','#526075','#B09571','#57475C'][i%4]),0,0,0));
+ const nugget=mesh(prop,new T.DodecahedronGeometry(.057,0),new T.MeshPhongMaterial({color:dish?'#17345b':'#FFC63D',shininess:dish?74:45,emissive:dish?'#0e1932':'#B5660C',emissiveIntensity:dish?.08:.34}));nugget.scale.set(1.12,.75,.92);
  const arms=[-1,1].map(()=>mesh(g,new T.BufferGeometry(),lit(ink)));
  const hands=[-1,1].map((side)=>{
   const palm=new T.Group();g.add(palm);
@@ -268,10 +270,10 @@ function toFrame(w:ReturnType<typeof make>,f:number,p:any,cam:T.PerspectiveCamer
  const px=body?body.slide:(curve(source,p.curves.px)-186)*.009*damp;
  const py=body?0:(383-curve(source,p.curves.py))*.006*damp;
  const tt=body?body.roll/.57:curve(source,p.curves.theta)*Math.PI/180*damp;
- w.prop.position.set(px,body?1.252+.206*body.lift:1.252+.206*up-.048*steady+py,.67-.40*(body?body.lift:up));
+ w.prop.position.set(px,body?1.252+.142*(w.prop.scale.y-1)+.206*body.lift:1.252+.206*up-.048*steady+py,.67-.40*(body?body.lift:up));
  w.prop.rotation.set(.042*up,.02*up,tt*.57); w.prop.updateMatrixWorld(true);
  w.contact.position.x=px;w.contact.position.z=w.prop.position.z; (w.contact.material as T.MeshBasicMaterial).opacity=.56-.36*up;
- const expected=[-1,1].map(i=>v(i*PALM_X,SUPPORT_Y-PALM_H,PALM_Z)).map(s=>w.prop.localToWorld(s));
+ const expected=[-1,1].map(i=>v(i*PALM_X,SUPPORT_Y-PALM_H/w.prop.scale.y,PALM_Z)).map(s=>w.prop.localToWorld(s));
  const support=[-1,1].map(i=>v(i*PALM_X,SUPPORT_Y,PALM_Z)).map(s=>w.prop.localToWorld(s));
  const grip=grab>=1;
  for(let i=0;i<2;i++){
@@ -283,26 +285,38 @@ function toFrame(w:ReturnType<typeof make>,f:number,p:any,cam:T.PerspectiveCamer
   w.hands[i].position.copy(hand);w.hands[i].quaternion.identity().slerp(w.prop.quaternion,grab);w.hands[i].updateMatrixWorld(true);
  }
  const reveal=phase(f,e.reveal,e.reveal+6);w.nugget.visible=f>=e.reveal;w.nugget.position.set(.10+.125*reveal+.046*damp*Math.sin(loop*6.283),-.085+.010*Math.sin(reveal*3),.10+.045*damp*Math.cos(loop*6.283));w.nugget.scale.setScalar(.48+.44*reveal);
+ if(p.handledProp){
+  w.nugget.visible=true;
+  const toRim=phase(f,e.rock,e.reveal);
+  w.nugget.position.set(-.19+.29*toRim+.085*reveal,-.076,.10-.10*toRim);
+  w.nugget.scale.setScalar(.78);
+ }
  w.nugget.rotation.set(.23,.33,.36*reveal);
  w.grains.forEach((g,i)=>{const a=i*2.399,rr=(.10+.22*(i%8)/8);g.position.set(.05*Math.sin(loop*6.283)*damp+rr*Math.cos(a)-.05*reveal,-.088+Math.sin(i+loop*8)*.008*damp,rr*Math.sin(a));});
  const focused=phase(f,e.reach,e.held+10),feel=phase(f,e.reveal+6,e.look+8);
  const idx=Math.min(12,Math.round(body?body.expression:6*focused+6*feel));if(w.headMat.map!==w.tx['head-'+idx])w.headMat.map=w.tx['head-'+idx];
- if(body){w.head.position.set(0,-.015-.015*body.expression/12,.004);w.head.rotation.set(body.pitch,body.yaw,0);}
+ if(body){neckPose(w.head,body.pitch,body.yaw,body.expression);}
  else{w.head.position.set(.016*Math.sin(loop*6.283)*damp,-.045*focused-.056*feel,.042*feel);w.head.rotation.y=-.065*focused+.135*feel;}
  const d=p.decisions.find((d:any)=>d.in<=f&&f<d.out);const preset=d.view==='hands'&&p.setConfig.type!=='mine'?{p:[.68,3.25,4.22],t:[0,1.56,.17],fov:27}:p.cameras[d.view];
- const push=phase(f,d.in,d.out-1); cam.position.fromArray(preset.p);cam.position.z-=.14*push;cam.lookAt(v().fromArray(preset.t));cam.fov=preset.fov-(d.view==='detail'?2.4*push:0);cam.updateProjectionMatrix();
+ const push=phase(f,d.in,d.out-1); cam.position.fromArray(preset.p);const target=v().fromArray(preset.t);
+ const move=p.cameraPush&&d.view==='hands'?phase(f,p.cameraPush.in,p.cameraPush.out):0;
+ if(move){cam.position.lerp(v().fromArray(p.cameraPush.position),move);target.lerp(v().fromArray(p.cameraPush.target),move);}
+ if(!p.cameraPush)cam.position.z-=.14*push;
+ cam.lookAt(target);cam.fov=preset.fov+((p.cameraPush?.fov??preset.fov)-preset.fov)*move;cam.updateProjectionMatrix();
  if(p.setConfig.characterFit?.solid==='top-hat.v1'){
   const depth=(m:T.Mesh|undefined)=>{if(!m)return 0;m.geometry.computeBoundingBox();return m.geometry.boundingBox!.getSize(v()).z;};
   const headDepth=depth(w.cranial), bodyDepth=depth(w.jacket);
   if(headDepth<.40||bodyDepth<.30||!w.neck)throw Error('角色厚度未达到本次试片要求，禁止用贴片代替');
   w.neck.geometry.computeBoundingBox();
-  const headBottom=w.head.position.y+w.cranial!.position.y+w.cranial!.geometry.boundingBox!.min.y, neckTop=w.neck.position.y+w.neck.geometry.boundingBox!.max.y;
+  const headBottom=body?1.554+w.head.position.y-Math.sin(body.pitch)*.01: w.head.position.y+w.cranial!.position.y+w.cranial!.geometry.boundingBox!.min.y, neckTop=w.neck.position.y+w.neck.geometry.boundingBox!.max.y;
   const neckOverlap=neckTop-headBottom;
-  if(neckOverlap<.03)throw Error('头颈未连接');
-  console.log('ROLE_VOLUME '+JSON.stringify({f,headDepth,bodyDepth,neckOverlap}));
+  if(!body&&neckOverlap<.03)throw Error('头颈未连接');
+  const headPropGap=body?headPropClearance(w.head,w.prop):null;
+  if(body)requireClearance(headPropGap!,f);
+  console.log('ROLE_VOLUME '+JSON.stringify({f,headDepth,bodyDepth,neckOverlap,headPropGap}));
  }
  if(f===0||p.decisions.some((d:any)=>Math.abs(d.in-f)<=1)||[e.held-1,e.held,e.reveal-1,e.reveal,e.look].includes(f))
- console.log('RAIL_FULL '+JSON.stringify({f,view:d.view,actor:p.actorId,prop:p.propId,action:p.actionId,set:p.set,palette:p.paletteId,lighting:p.lightingId,expression:idx,grip,supportGap:w.hands.map((h,i)=>h.localToWorld(v(0,PALM_H,0)).distanceTo(support[i])),palmBelow:w.hands.map((h,i)=>support[i].y-h.position.y),tiltDeg:Math.acos(v(0,1,0).applyQuaternion(w.prop.quaternion).y)*180/Math.PI,revealed:w.nugget.visible,pan:w.prop.position.toArray(),performance:body}));
+ console.log('RAIL_FULL '+JSON.stringify({f,view:d.view,actor:p.actorId,prop:p.propId,action:p.actionId,set:p.set,palette:p.paletteId,lighting:p.lightingId,expression:idx,grip,supportGap:w.hands.map((h,i)=>h.localToWorld(v(0,PALM_H,0)).distanceTo(support[i])),palmBelow:w.hands.map((h,i)=>support[i].y-h.position.y),tiltDeg:Math.acos(v(0,1,0).applyQuaternion(w.prop.quaternion).y)*180/Math.PI,revealed:p.handledProp?w.nugget.position.x>=.09999:w.nugget.visible,pan:w.prop.position.toArray(),performance:body}));
 }
 function World({p,tx}:any){
  const {camera,gl,scene}=useThree(),f=useCurrentFrame();const w=useMemo(()=>make(p,tx),[p,tx]);

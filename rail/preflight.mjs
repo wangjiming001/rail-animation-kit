@@ -1,5 +1,6 @@
 import fs from 'node:fs';
-import {checkPerformance} from './performance.mjs';
+import {auditRig} from './head-rig.mjs';
+import {checkPerformance,performanceAt} from './performance.mjs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 
@@ -21,6 +22,11 @@ export function preflight(folder,plan,{baseline,change,reference}={}){
  const picked=intents[plan.selection?.intent];
  ok(picked&&picked.set===plan.set&&picked.lighting===plan.lightingId&&picked.palette===plan.paletteId,'出片被拦：场景、灯光和配色未按剧情用途选定');
  if(picked.set==='set.cave_recess')ok(plan.setConfig?.type==='mine'&&plan.setConfig.receiver==='r-mine-wood-barrel'&&plan.setConfig.receiverColors?.length>=3&&Array.isArray(plan.lights?.lampTarget)&&plan.lights.lampIntensity>0,'矿道镜头缺接砂桶或盘内照明');
+ if(plan.performance&&plan.setConfig.characterFit?.solid!=='top-hat.v1')throw Error('AI 表演必须绑定经本次适配的立体角色');
+ if(plan.handledProp){
+  const s=plan.handledProp;
+  ok(s.style==='white-saucer'&&plan.propId==='r-study-white-saucer'&&s.scale?.length===3&&s.scale.every(x=>Number.isFinite(x)&&x>=.7&&x<=1),'道具未在双手托持能力范围内');
+ }
  const frame=n=>Number.isInteger(n)&&n>=0&&n<plan.frames;
  ok(Number.isInteger(plan.frames)&&plan.frames>0&&plan.fps===24,'时间轴：缺片长或帧率不受当前入口支持');
  for(const [keys,label] of [[['actorId','set','setConfig','cameras'],'空间/人物站位'],[['lightingId','lights'],'灯光'],[['paletteId','palette'],'配色'],[['propId'],'关键道具'],[['actionId','curves','eventFrames'],'动作']]){
@@ -50,10 +56,11 @@ export function preflight(folder,plan,{baseline,change,reference}={}){
  const heads=Array.from({length:13},(_,i)=>asset('head-'+i+'.svg'));
  const context=plan.surroundIds.map((_,i)=>asset('context-'+i+'.svg'));
  const audio=[...plan.voices.map((_,i)=>asset('voice-'+i+'.wav')),...plan.sounds.map(s=>asset(s.id+'.wav'))];
+ const collision=plan.performance?auditRig(plan,performanceAt):null;
  const sections=[
   {decisions:plan.decisions,action:plan.actionId,curves:plan.curves,performance:plan.performance,events:plan.eventFrames,voices:plan.voices,sounds:plan.sounds,heads,audio},
-  {id:plan.propId,treatment:plan.propTreatment,asset:asset('hero.svg')},
-  {id:plan.set,role:plan.actorId,setConfig:Object.fromEntries(Object.entries(plan.setConfig).filter(([k])=>k!=='contextProps')),cameras:plan.cameras,body:asset('body.svg')},
+  {id:plan.propId,treatment:plan.propTreatment,profile:plan.handledProp,asset:asset('hero.svg')},
+  {id:plan.set,role:plan.actorId,setConfig:Object.fromEntries(Object.entries(plan.setConfig).filter(([k])=>k!=='contextProps')),cameras:plan.cameras,cameraPush:plan.cameraPush,body:asset('body.svg')},
   {ids:plan.surroundIds,context},
   {id:plan.lightingId,settings:plan.lights},
   {id:plan.paletteId,settings:plan.palette},
@@ -70,7 +77,7 @@ export function preflight(folder,plan,{baseline,change,reference}={}){
   ok(changed.length===1,'没有检测到指定项的实际变化，不能作为新旧对比');
   comparison={changed:change,original:reference,baseline:path.basename(path.dirname(path.resolve(baseline)))};
  }
- return {schema:1,title:plan.title,sourceReference:reference??null,comparison,checks,
+ return {schema:1,collision,title:plan.title,sourceReference:reference??null,comparison,checks,
   selection:plan.selection,applied:{receiver:plan.setConfig.receiver??null,actor:plan.actorId,action:plan.actionId,prop:plan.propId,set:plan.set,dressing:plan.surroundIds,lighting:plan.lightingId,palette:plan.paletteId},
   shots:plan.decisions.map(({id,in:a,out:b,view,newInfo})=>({id,in:a,out:b,view,newInfo})),
   status:'preflight-passed-visual-review-required',
