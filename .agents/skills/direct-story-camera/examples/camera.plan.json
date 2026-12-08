@@ -1,0 +1,112 @@
+{
+  "title": "照相馆：照片怎么全黑？",
+  "fps": 24,
+  "timing": "estimate",
+  "decisions": [
+    {
+      "id": "setup",
+      "in": 0,
+      "out": 25,
+      "view": "actor_chest",
+      "angle": "人物右前侧",
+      "size": "中景",
+      "transition": "start",
+      "lead": "店员",
+      "mustShow": [
+        "脸",
+        "双手持机",
+        "拍摄键"
+      ],
+      "mustHide": [
+        "镜头盖"
+      ],
+      "newInfo": "人手里正在拍相机，不是旁观桌上物件。",
+      "event": "press-done",
+      "eventFrame": 18,
+      "readUntil": 24
+    },
+    {
+      "id": "question",
+      "in": 25,
+      "out": 56,
+      "view": "actor_chest",
+      "angle": "人物右前侧",
+      "size": "中景",
+      "transition": "hold",
+      "lead": "店员",
+      "mustShow": [
+        "脸",
+        "双手持机",
+        "低头反应"
+      ],
+      "mustHide": [
+        "镜头盖"
+      ],
+      "newInfo": "她拍完低头皱眉，旁白在这个镜头问原因。"
+    },
+    {
+      "id": "failure",
+      "in": 56,
+      "out": 87,
+      "view": "review_screen",
+      "angle": "过肩看机背",
+      "size": "近景",
+      "transition": "change-view",
+      "lead": "回放照片",
+      "mustShow": [
+        "双手持机",
+        "亮着的界面",
+        "黑色照片"
+      ],
+      "mustHide": [
+        "镜头盖"
+      ],
+      "newInfo": "回放界面亮着，但照片内容是黑的。",
+      "event": "photo-black",
+      "eventFrame": 65,
+      "readUntil": 83
+    },
+    {
+      "id": "cause",
+      "in": 87,
+      "out": 136,
+      "view": "front_cause",
+      "angle": "人物左前侧对准镜头",
+      "size": "近景",
+      "transition": "change-view",
+      "lead": "镜头",
+      "mustShow": [
+        "一手托机",
+        "镜头盖",
+        "盖脱离",
+        "镜片"
+      ],
+      "mustHide": [],
+      "newInfo": "一手托机、一手拔盖，显示挡光的东西离开后镜片才露出。",
+      "event": "cap-off",
+      "eventFrame": 110,
+      "readUntil": 128
+    },
+    {
+      "id": "result",
+      "in": 136,
+      "out": 180,
+      "view": "actor_payoff",
+      "angle": "右前侧略偏机背",
+      "size": "中近景",
+      "transition": "change-view",
+      "lead": "店员",
+      "mustShow": [
+        "脸",
+        "正常照片"
+      ],
+      "mustHide": [],
+      "newInfo": "再拍后照片正常，这不只是揭开盖做一个特写。",
+      "event": "retake-view",
+      "eventFrame": 151,
+      "readUntil": 169
+    }
+  ],
+  "visualReview": "pending-render-no-sound",
+  "note": "候选顺序由导演给优先级；change-view 可执行为切、叠或可读的连续重构。"
+}

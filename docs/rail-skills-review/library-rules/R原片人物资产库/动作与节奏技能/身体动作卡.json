@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "cards": [
+    {"id":"shift_step","title":"压膝、换重心、迈出第一步","source":"uRkLhDrKQeU","fps":30,"range":[1039,1057],"actor":"r25-beach-floral","anchors":[[1044,"开始下沉"],[1048,"屈膝可辨，头身随重心下移"],[1052,"向左迈步、前脚已经落地可读"]],"props":[],"limits":"脚踝被字幕遮挡的时刻不精确到接触首帧；原资产是半身，加可动腿层，不改头脸与上衣。"},
+    {"id":"carry_walk","title":"提箱走，换脚不换手","source":"7dGWuCeZ8Ic","fps":30,"range":[1555,1580],"actor":"r25-counter-clerk","anchors":[[1555,"安检员手边已提着红箱"],[1565,"步态分开，箱随手推进"],[1576,"身体继续前移，箱仍在同手"]],"props":["r-blue-handle-case"],"limits":"仅学灰衣人物步态和手持关系；不声称原片此处完整停下。蓝箱是库内不同款式；试片固定相机使脚下更易辨认。"},
+    {"id":"two_hand_sift","title":"双手托盘，盘沿交替倾斜","source":"TRUkQ1wbV2E","fps":30,"range":[867,897],"actor":"r25-mine-top-hat","anchors":[[870,"近景中两侧握位可辨"],[876,"盘面与盘沿明显换向"],[885,"盘内颗粒翻动仍在盘内"],[894,"盘仍受双手控制"]],"props":["r-mine-pan"],"limits":"原片据盘沿与持物关系；颗粒轨迹不是逐粒复刻，也不将近景反推为双肩真实轨迹。"},
+    {"id":"tilt_and_pour","title":"倾罐、出流、收罐","source":"HxqtHI62otM","fps":30,"range":[170,208],"actor":"r25-white-shirt-observer","anchors":[[178,"下桶里红色开始可辨"],[181,"红流与落点已清楚"],[197,"仍有连续液柱"],[202,"液柱已断，桶内仍留颜色"],[205,"上罐已抬离"]],"props":["r-white-paint-bucket"],"limits":"用小罐和白漆桶演示时序；178 是红色在画面可辨的节点，不强认出流首帧。保留原片持续时间，不复刻推近机位。"},
+    {"id":"seated_jolt","title":"坐姿猛挺，再落回","source":"PL-Yro2meY4","fps":30,"range":[530,550],"actor":"r25-blue-idea-guest","anchors":[[535,"身体仍低"],[536,"头和上身明显一提"],[541,"较高姿态仍可辨"],[545,"较峰值回落"]],"props":[],"limits":"只学身体速度与幅度层级；原片同时推近，无法精确拆出真实位移；无原片视觉内层，也无医学解释。"},
+    {"id":"raise_show","title":"单臂提起，展示后接到另一侧","source":"eSRnuL-fVSE","fps":30,"range":[1577,1603],"actor":"r25-purple-headache","anchors":[[1580,"一手还在腰侧"],[1582,"另一侧斜举姿势已可见"],[1594,"仍处斜举姿势"],[1598,"斜举手已放低，卡出现在画面另一侧"],[1601,"展示位清楚"]],"props":["r-memory-photo-frame"],"limits":"两个手势衔接；看不清取卡的过程，不写成跨手交接，也不假造握卡首帧。"}
+  ],
+  "observed_only":[{"id":"drop_impact","source":"PL-Yro2meY4","fps":30,"range":[473,485],"reason":"F479–482 球下落/触盘可辨，手与放手被挡；留作观察，不计入已复刻动作。"}]
+}

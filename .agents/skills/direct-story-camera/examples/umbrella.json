@@ -1,0 +1,16 @@
+{
+ "title":"雨伞怎么打不开？",
+ "fps":24,"timing":"estimate",
+ "events":{"rod-stops":30,"band-open":97,"canopy-open":144},
+ "views":[
+  {"id":"actor_try","angle":"正侧方","size":"中景","leads":["撑伞人"],"sees":["脸","手握伞柄","另一手推拉","伞杆卡住"]},
+  {"id":"wrist_band","angle":"侧面看手和伞束","size":"特写","leads":["扎带"],"sees":["手握伞柄","扎带","解扣"]},
+  {"id":"actor_wide","angle":"原侧方退远","size":"中全景","leads":["撑伞人"],"sees":["脸","伞面完全打开","手握伞柄"]}
+ ],
+ "beats":[
+  {"id":"setup","phase":"遭遇","lead":"撑伞人","in":0,"out":23,"newInfo":"人已经抓住伞在尝试打开。","mustShow":["脸","手握伞柄","另一手推拉"],"mustHide":["扎带"]},
+  {"id":"question","phase":"疑问","lead":"撑伞人","in":23,"out":66,"newInfo":"推不动且人愣住，不另切一个孤立的伞杆。","mustShow":["伞杆卡住","脸","手握伞柄"],"mustHide":["扎带"],"when":"rod-stops","readFrames":15},
+  {"id":"cause","phase":"解释","lead":"扎带","in":66,"out":122,"newInfo":"伞不能展开是伞束还被扎带扣着；动作在镜内解扣。","mustShow":["扎带","手握伞柄","解扣"],"mustHide":[],"when":"band-open","readFrames":16},
+  {"id":"result","phase":"验证","lead":"撑伞人","in":122,"out":174,"newInfo":"退远后观众看到伞终于撑满，而不是只看到人的笑脸。","mustShow":["脸","伞面完全打开"],"mustHide":[],"when":"canopy-open","readFrames":20}
+ ]
+}

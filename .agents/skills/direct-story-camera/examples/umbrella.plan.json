@@ -1,0 +1,89 @@
+{
+  "title": "雨伞怎么打不开？",
+  "fps": 24,
+  "timing": "estimate",
+  "decisions": [
+    {
+      "id": "setup",
+      "in": 0,
+      "out": 23,
+      "view": "actor_try",
+      "angle": "正侧方",
+      "size": "中景",
+      "transition": "start",
+      "lead": "撑伞人",
+      "mustShow": [
+        "脸",
+        "手握伞柄",
+        "另一手推拉"
+      ],
+      "mustHide": [
+        "扎带"
+      ],
+      "newInfo": "人已经抓住伞在尝试打开。"
+    },
+    {
+      "id": "question",
+      "in": 23,
+      "out": 66,
+      "view": "actor_try",
+      "angle": "正侧方",
+      "size": "中景",
+      "transition": "hold",
+      "lead": "撑伞人",
+      "mustShow": [
+        "伞杆卡住",
+        "脸",
+        "手握伞柄"
+      ],
+      "mustHide": [
+        "扎带"
+      ],
+      "newInfo": "推不动且人愣住，不另切一个孤立的伞杆。",
+      "event": "rod-stops",
+      "eventFrame": 30,
+      "readUntil": 45
+    },
+    {
+      "id": "cause",
+      "in": 66,
+      "out": 122,
+      "view": "wrist_band",
+      "angle": "侧面看手和伞束",
+      "size": "特写",
+      "transition": "change-view",
+      "lead": "扎带",
+      "mustShow": [
+        "扎带",
+        "手握伞柄",
+        "解扣"
+      ],
+      "mustHide": [],
+      "newInfo": "伞不能展开是伞束还被扎带扣着；动作在镜内解扣。",
+      "event": "band-open",
+      "eventFrame": 97,
+      "readUntil": 113
+    },
+    {
+      "id": "result",
+      "in": 122,
+      "out": 174,
+      "view": "actor_wide",
+      "angle": "原侧方退远",
+      "size": "中全景",
+      "transition": "change-view",
+      "lead": "撑伞人",
+      "mustShow": [
+        "脸",
+        "伞面完全打开"
+      ],
+      "mustHide": [],
+      "newInfo": "退远后观众看到伞终于撑满，而不是只看到人的笑脸。",
+      "event": "canopy-open",
+      "eventFrame": 144,
+      "readUntil": 164
+    }
+  ],
+  "visualReview": "pending-render-no-sound",
+  "note": "候选顺序由导演给优先级；change-view 可执行为切、叠或可读的连续重构。"
+}

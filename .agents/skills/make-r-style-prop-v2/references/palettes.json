@@ -1,0 +1,6 @@
+{
+  "station-blue": {"name":"车站蓝","main":"#2F7BE2","light":"#7FB3E4","shadow":"#234878","panel":"#FFF4E7","ink":"#293641","signal":"#F1C362","basis":[{"video":"7dGWuCeZ8Ic","seconds":54.15,"role":"蓝箱面","hex":"#2F7BE2"},{"video":"7dGWuCeZ8Ic","seconds":54.15,"role":"浅标识","hex":"#FFF4E7"}]},
+  "enamel-red": {"name":"搪瓷红","main":"#D83D49","light":"#F58A81","shadow":"#9F2437","panel":"#FFF4E7","ink":"#46323D","signal":"#FFCB70","basis":[{"video":"HxqtHI62otM","seconds":6.60,"role":"红漆参考色；为搪瓷压暗","hex":"#FA2F3B"},{"video":"7dGWuCeZ8Ic","seconds":54.15,"role":"浅标识参考","hex":"#FFF4E7"}]},
+  "brass-glass": {"name":"铜阀与玻璃","main":"#E1A236","light":"#F1CF85","shadow":"#9C642D","panel":"#DAE0E9","ink":"#46353C","signal":"#FFC65C","basis":[{"video":"t3OXkhlI6NQ","seconds":31.30,"role":"表圈偏暗的铜金","hex":"#E1A236"},{"video":"HxqtHI62otM","seconds":6.60,"role":"容器亮沿","hex":"#DAE0E9"},{"video":"TRUkQ1wbV2E","seconds":29.50,"role":"冷灰支架来源","hex":"#515867"}]},
+  "counter-teal": {"name":"柜台青绿","main":"#3E9491","light":"#8FD1BD","shadow":"#295F62","panel":"#FFF4E7","ink":"#2D3B44","signal":"#F6D875","basis":[{"video":"HxqtHI62otM","seconds":6.60,"role":"绿色垫板参照；重新调低饱和度作外壳","hex":"#5BC8A4"},{"video":"7dGWuCeZ8Ic","seconds":54.15,"role":"浅标识参考","hex":"#FFF4E7"}]}
+}

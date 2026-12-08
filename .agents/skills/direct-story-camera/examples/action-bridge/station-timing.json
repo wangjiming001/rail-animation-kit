@@ -1,0 +1,7 @@
+{
+  "fps": 24,
+  "cue": {"id":"车门露暖光","readable":21,"settled":31},
+  "notice": {"eyes":28,"head":28,"body":29},
+  "handoff": {"action":"迈同一步","from":"find","to":"leave","firstMotion":50,"endExclusive":57,"anchor":"同一人物、同一只手提蓝箱、同一扇亮门"},
+  "close": {"readable":77,"endExclusive":102}
+}

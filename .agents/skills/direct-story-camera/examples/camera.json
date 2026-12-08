@@ -1,0 +1,18 @@
+{
+ "title":"照相馆：照片怎么全黑？",
+ "fps":24,"timing":"estimate",
+ "events":{"press-done":18,"photo-black":65,"cap-off":110,"retake-view":151},
+ "views":[
+  {"id":"actor_chest","angle":"人物右前侧","size":"中景","leads":["店员"],"sees":["脸","双手持机","拍摄键","低头反应","机背边线"]},
+  {"id":"review_screen","angle":"过肩看机背","size":"近景","leads":["回放照片"],"sees":["双手持机","亮着的界面","黑色照片"]},
+  {"id":"front_cause","angle":"人物左前侧对准镜头","size":"近景","leads":["镜头"],"sees":["一手托机","盖脱离","镜片","镜头盖"]},
+  {"id":"actor_payoff","angle":"右前侧略偏机背","size":"中近景","leads":["店员"],"sees":["双手持机","脸","正常照片"]}
+ ],
+ "beats":[
+  {"id":"setup","phase":"遭遇","lead":"店员","in":0,"out":25,"newInfo":"人手里正在拍相机，不是旁观桌上物件。","mustShow":["脸","双手持机","拍摄键"],"mustHide":["镜头盖"],"when":"press-done","readFrames":6},
+  {"id":"question","phase":"疑问","lead":"店员","in":25,"out":56,"newInfo":"她拍完低头皱眉，旁白在这个镜头问原因。","mustShow":["脸","双手持机","低头反应"],"mustHide":["镜头盖"]},
+  {"id":"failure","phase":"证据","lead":"回放照片","in":56,"out":87,"newInfo":"回放界面亮着，但照片内容是黑的。","mustShow":["双手持机","亮着的界面","黑色照片"],"mustHide":["镜头盖"],"when":"photo-black","readFrames":18},
+  {"id":"cause","phase":"解释","lead":"镜头","in":87,"out":136,"newInfo":"一手托机、一手拔盖，显示挡光的东西离开后镜片才露出。","mustShow":["一手托机","镜头盖","盖脱离","镜片"],"mustHide":[],"when":"cap-off","readFrames":18},
+  {"id":"result","phase":"验证","lead":"店员","in":136,"out":180,"newInfo":"再拍后照片正常，这不只是揭开盖做一个特写。","mustShow":["脸","正常照片"],"mustHide":[],"when":"retake-view","readFrames":18}
+ ]
+}

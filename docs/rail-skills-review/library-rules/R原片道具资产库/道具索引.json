@@ -1,0 +1,3464 @@
+[
+  {
+    "id": "r-mine-pan",
+    "name": "黑钢淘金盘",
+    "asset": "assets/r-mine-pan.svg",
+    "video_id": "TRUkQ1wbV2E",
+    "source_seconds": 29.5,
+    "source_url": "https://www.youtube.com/watch?v=TRUkQ1wbV2E&t=29.5s",
+    "frame_resolution": [
+      360,
+      640
+    ],
+    "crop": [
+      24,
+      222,
+      336,
+      450
+    ],
+    "sample_method": "在 360×640 参考帧对每处取 3×3 像素的逐通道中位数；不是材料固有色",
+    "colors": {
+      "亮沿": {
+        "xy": [
+          178,
+          234
+        ],
+        "hex": "#929199"
+      },
+      "受光内壁": {
+        "xy": [
+          85,
+          280
+        ],
+        "hex": "#6D7181"
+      },
+      "暗外壳": {
+        "xy": [
+          165,
+          418
+        ],
+        "hex": "#19222F"
+      },
+      "金粒": {
+        "xy": [
+          144,
+          339
+        ],
+        "hex": "#FADF8A"
+      },
+      "白石": {
+        "xy": [
+          177,
+          322
+        ],
+        "hex": "#FBF3E8"
+      }
+    },
+    "layers": [
+      "shell",
+      "bowl",
+      "surface-speckle",
+      "recess",
+      "contents",
+      "rim"
+    ],
+    "limitations": "浅斜外壁、偏椭圆亮沿和凹下去的深底；左右被手挡处补为连续盘沿。",
+    "source_key": "pan"
+  },
+  {
+    "id": "r-white-paint-bucket",
+    "name": "白漆桶与红色漆面",
+    "asset": "assets/r-white-paint-bucket.svg",
+    "video_id": "HxqtHI62otM",
+    "source_seconds": 6.6,
+    "source_url": "https://www.youtube.com/watch?v=HxqtHI62otM&t=6.6s",
+    "frame_resolution": [
+      360,
+      640
+    ],
+    "crop": [
+      98,
+      185,
+      326,
+      435
+    ],
+    "sample_method": "在 360×640 参考帧对每处取 3×3 像素的逐通道中位数；不是材料固有色",
+    "colors": {
+      "桶内亮面": {
+        "xy": [
+          160,
+          298
+        ],
+        "hex": "#FFFFFF"
+      },
+      "桶内冷暗面": {
+        "xy": [
+          279,
+          247
+        ],
+        "hex": "#98A4A4"
+      },
+      "红漆高亮": {
+        "xy": [
+          203,
+          333
+        ],
+        "hex": "#F42C3B"
+      },
+      "红漆暗面": {
+        "xy": [
+          230,
+          363
+        ],
+        "hex": "#9F2526"
+      },
+      "桶外冷灰": {
+        "xy": [
+          172,
+          402
+        ],
+        "hex": "#CFD9E2"
+      },
+      "银白桶沿": {
+        "xy": [
+          266,
+          379
+        ],
+        "hex": "#C3C9CB"
+      }
+    },
+    "layers": [
+      "bucket-shell",
+      "bucket-handle",
+      "paint-surface",
+      "red-paint",
+      "pour-stream",
+      "rim"
+    ],
+    "limitations": "只画画面下方白漆桶；红漆流为独立层，不画台秤或滴落来源。",
+    "source_key": "paint"
+  },
+  {
+    "id": "r-gold-mirror",
+    "name": "金框立镜",
+    "asset": "assets/r-gold-mirror.svg",
+    "video_id": "5WMQhPObNqQ",
+    "source_seconds": 16.5,
+    "source_url": "https://www.youtube.com/watch?v=5WMQhPObNqQ&t=16.5s",
+    "frame_resolution": [
+      360,
+      640
+    ],
+    "crop": [
+      101,
+      139,
+      326,
+      523
+    ],
+    "sample_method": "在 360×640 参考帧对每处取 3×3 像素的逐通道中位数；不是材料固有色",
+    "colors": {
+      "金框亮面": {
+        "xy": [
+          170,
+          233
+        ],
+        "hex": "#CBA43B"
+      },
+      "金框次面": {
+        "xy": [
+          184,
+          246
+        ],
+        "hex": "#A17C37"
+      },
+      "金框影面": {
+        "xy": [
+          267,
+          433
+        ],
+        "hex": "#7E4F0F"
+      },
+      "镜面蓝": {
+        "xy": [
+          249,
+          357
+        ],
+        "hex": "#AFCFD6"
+      },
+      "镜面绿": {
+        "xy": [
+          218,
+          407
+        ],
+        "hex": "#97C369"
+      },
+      "木架": {
+        "xy": [
+          202,
+          465
+        ],
+        "hex": "#8D5F3A"
+      }
+    },
+    "layers": [
+      "stand",
+      "frame",
+      "mirror-surface",
+      "ornament"
+    ],
+    "limitations": "按可见冠形、厚金框、木架和蓝绿反射绘制；帽子和人物遮住的框边补齐，镜面反射可单换。",
+    "source_key": "mirror"
+  },
+  {
+    "id": "r-blue-handle-case",
+    "name": "蓝色红柄便携箱",
+    "asset": "assets/r-blue-handle-case.svg",
+    "video_id": "7dGWuCeZ8Ic",
+    "source_seconds": 54.15,
+    "source_url": "https://www.youtube.com/watch?v=7dGWuCeZ8Ic&t=54.15s",
+    "frame_resolution": [
+      360,
+      640
+    ],
+    "crop": [
+      109,
+      335,
+      164,
+      383
+    ],
+    "sample_method": "在 360×640 参考帧对每处取 3×3 像素的逐通道中位数；不是材料固有色",
+    "colors": {
+      "蓝壳亮色": {
+        "xy": [
+          119,
+          354
+        ],
+        "hex": "#2D7CE9"
+      },
+      "蓝壳面": {
+        "xy": [
+          147,
+          355
+        ],
+        "hex": "#357EDF"
+      },
+      "浅标": {
+        "xy": [
+          136,
+          371
+        ],
+        "hex": "#FEF7E4"
+      },
+      "手柄红": {
+        "xy": [
+          135,
+          345
+        ],
+        "hex": "#E46756"
+      }
+    },
+    "layers": [
+      "handle",
+      "case-shell",
+      "label",
+      "straps"
+    ],
+    "limitations": "单独复刻叠放中的蓝箱；原帧可见尺寸小，标签细字、侧面和背面不作推断。",
+    "source_key": "case"
+  },
+  {
+    "key": "01-8",
+    "id": "r-mine-blue-kettle",
+    "name": "矿洞蓝色水壶",
+    "asset": "assets/r-mine-blue-kettle.svg",
+    "source_url": "https://www.youtube.com/watch?v=TRUkQ1wbV2E&t=8s",
+    "source_seconds": 8.0,
+    "reference_frame": "proof/原帧裁图/r-mine-blue-kettle.jpg",
+    "frame_crop": [
+      1,
+      251,
+      34,
+      301
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#392C27",
+      "#4C5460",
+      "#6E7C87",
+      "#8E5427",
+      "#5B6B7C"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-mine-blue-kettle.jpg"
+  },
+  {
+    "key": "01-8",
+    "id": "r-mine-wall-lantern",
+    "name": "矿洞挂壁灯",
+    "asset": "assets/r-mine-wall-lantern.svg",
+    "source_url": "https://www.youtube.com/watch?v=TRUkQ1wbV2E&t=8s",
+    "source_seconds": 8.0,
+    "reference_frame": "proof/原帧裁图/r-mine-wall-lantern.jpg",
+    "frame_crop": [
+      50,
+      103,
+      67,
+      144
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#44100B",
+      "#EADBB5",
+      "#E9D4B0",
+      "#846343",
+      "#4E1813"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-mine-wall-lantern.jpg"
+  },
+  {
+    "key": "01-8",
+    "id": "r-mine-tin-cup",
+    "name": "矿洞灰金属杯",
+    "asset": "assets/r-mine-tin-cup.svg",
+    "source_url": "https://www.youtube.com/watch?v=TRUkQ1wbV2E&t=8s",
+    "source_seconds": 8.0,
+    "reference_frame": "proof/原帧裁图/r-mine-tin-cup.jpg",
+    "frame_crop": [
+      21,
+      310,
+      42,
+      335
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#58504A",
+      "#312627",
+      "#4E423A",
+      "#6D6159",
+      "#857B72"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-mine-tin-cup.jpg"
+  },
+  {
+    "key": "01-29.5",
+    "id": "r-mine-wood-barrel",
+    "name": "矿洞束箍木桶",
+    "asset": "assets/r-mine-wood-barrel.svg",
+    "source_url": "https://www.youtube.com/watch?v=TRUkQ1wbV2E&t=29.5s",
+    "source_seconds": 29.5,
+    "reference_frame": "proof/原帧裁图/r-mine-wood-barrel.jpg",
+    "frame_crop": [
+      33,
+      1,
+      91,
+      68
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#502C13",
+      "#5A3519",
+      "#3B2820",
+      "#391706",
+      "#663F1E"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-mine-wood-barrel.jpg"
+  },
+  {
+    "key": "01-29.5",
+    "id": "r-mine-crate-stack",
+    "name": "矿洞木箱叠件",
+    "asset": "assets/r-mine-crate-stack.svg",
+    "source_url": "https://www.youtube.com/watch?v=TRUkQ1wbV2E&t=29.5s",
+    "source_seconds": 29.5,
+    "reference_frame": "proof/原帧裁图/r-mine-crate-stack.jpg",
+    "frame_crop": [
+      117,
+      3,
+      221,
+      72
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#9D7236",
+      "#855D2E",
+      "#65421E",
+      "#472D19",
+      "#B2853D"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-mine-crate-stack.jpg"
+  },
+  {
+    "key": "01-43.5",
+    "id": "r-mine-paper-wall-tag",
+    "name": "矿洞墙上便条",
+    "asset": "assets/r-mine-paper-wall-tag.svg",
+    "source_url": "https://www.youtube.com/watch?v=TRUkQ1wbV2E&t=43.5s",
+    "source_seconds": 43.5,
+    "reference_frame": "proof/原帧裁图/r-mine-paper-wall-tag.jpg",
+    "frame_crop": [
+      137,
+      150,
+      157,
+      179
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#8C1C05",
+      "#E8D5AD",
+      "#D7BF97",
+      "#DFCBA4",
+      "#EDD6AE"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-mine-paper-wall-tag.jpg"
+  },
+  {
+    "key": "02-36.5",
+    "id": "r-rail-calendar",
+    "name": "铁路挂历",
+    "asset": "assets/r-rail-calendar.svg",
+    "source_url": "https://www.youtube.com/watch?v=7xS87iActkU&t=36.5s",
+    "source_seconds": 36.5,
+    "reference_frame": "proof/原帧裁图/r-rail-calendar.jpg",
+    "frame_crop": [
+      153,
+      162,
+      222,
+      267
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#F7F5F4",
+      "#CB2125",
+      "#F8F2F1",
+      "#DB9877",
+      "#AF5240"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-rail-calendar.jpg"
+  },
+  {
+    "key": "02-36.5",
+    "id": "r-rail-thermometer",
+    "name": "铁路长条温度计",
+    "asset": "assets/r-rail-thermometer.svg",
+    "source_url": "https://www.youtube.com/watch?v=7xS87iActkU&t=36.5s",
+    "source_seconds": 36.5,
+    "reference_frame": "proof/原帧裁图/r-rail-thermometer.jpg",
+    "frame_crop": [
+      74,
+      171,
+      95,
+      264
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#F3F5F5",
+      "#EEDCDE",
+      "#F8F4F4",
+      "#F0EDED",
+      "#F8F2F3"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-rail-thermometer.jpg"
+  },
+  {
+    "key": "04-52.5",
+    "id": "r-bank-staff-exit",
+    "name": "员工出口指示牌",
+    "asset": "assets/r-bank-staff-exit.svg",
+    "source_url": "https://www.youtube.com/watch?v=7dGWuCeZ8Ic&t=52.5s",
+    "source_seconds": 52.5,
+    "reference_frame": "proof/原帧裁图/r-bank-staff-exit.jpg",
+    "frame_crop": [
+      104,
+      62,
+      202,
+      87
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#E5E4E2",
+      "#324D56",
+      "#DEDDDA",
+      "#EBE7E4",
+      "#437A6A"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-bank-staff-exit.jpg"
+  },
+  {
+    "key": "04-52.5",
+    "id": "r-bank-small-exit",
+    "name": "白底红字出口牌",
+    "asset": "assets/r-bank-small-exit.svg",
+    "source_url": "https://www.youtube.com/watch?v=7dGWuCeZ8Ic&t=52.5s",
+    "source_seconds": 52.5,
+    "reference_frame": "proof/原帧裁图/r-bank-small-exit.jpg",
+    "frame_crop": [
+      133,
+      97,
+      169,
+      118
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#FDFDFD",
+      "#2B3D57",
+      "#F4F2F4",
+      "#907E89",
+      "#A7AAB3"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-bank-small-exit.jpg"
+  },
+  {
+    "key": "04-52.5",
+    "id": "r-bank-wall-clock",
+    "name": "员工区方框钟",
+    "asset": "assets/r-bank-wall-clock.svg",
+    "source_url": "https://www.youtube.com/watch?v=7dGWuCeZ8Ic&t=52.5s",
+    "source_seconds": 52.5,
+    "reference_frame": "proof/原帧裁图/r-bank-wall-clock.jpg",
+    "frame_crop": [
+      56,
+      89,
+      86,
+      123
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#22252B",
+      "#EBEBE8",
+      "#2C425B",
+      "#EEECEB",
+      "#394F69"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-bank-wall-clock.jpg"
+  },
+  {
+    "key": "04-44",
+    "id": "r-bank-display-base",
+    "name": "展台圆座",
+    "asset": "assets/r-bank-display-base.svg",
+    "source_url": "https://www.youtube.com/watch?v=7dGWuCeZ8Ic&t=44s",
+    "source_seconds": 44.0,
+    "reference_frame": "proof/原帧裁图/r-bank-display-base.jpg",
+    "frame_crop": [
+      85,
+      214,
+      143,
+      239
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#3A2720",
+      "#766050",
+      "#CBA883",
+      "#B88F6E",
+      "#3B342D"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-bank-display-base.jpg"
+  },
+  {
+    "key": "08-8.5",
+    "id": "r-coaster-dark-diagram",
+    "name": "深蓝工程示意板",
+    "asset": "assets/r-coaster-dark-diagram.svg",
+    "source_url": "https://www.youtube.com/watch?v=QlDPMzGmYac&t=8.5s",
+    "source_seconds": 8.5,
+    "reference_frame": "proof/原帧裁图/r-coaster-dark-diagram.jpg",
+    "frame_crop": [
+      1,
+      220,
+      101,
+      300
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#001A3C",
+      "#001533",
+      "#001A38",
+      "#20354C",
+      "#D3B076"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-coaster-dark-diagram.jpg"
+  },
+  {
+    "key": "08-11.5",
+    "id": "r-coaster-opening-banner",
+    "name": "开幕横幅",
+    "asset": "assets/r-coaster-opening-banner.svg",
+    "source_url": "https://www.youtube.com/watch?v=QlDPMzGmYac&t=11.5s",
+    "source_seconds": 11.5,
+    "reference_frame": "proof/原帧裁图/r-coaster-opening-banner.jpg",
+    "frame_crop": [
+      41,
+      134,
+      202,
+      171
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#918CB0",
+      "#261B4B",
+      "#7D7797",
+      "#957570",
+      "#680D1D"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-coaster-opening-banner.jpg"
+  },
+  {
+    "key": "09-6.6",
+    "id": "r-paint-digital-scale",
+    "name": "电子秤黑色操作条",
+    "asset": "assets/r-paint-digital-scale.svg",
+    "source_url": "https://www.youtube.com/watch?v=HxqtHI62otM&t=6.6s",
+    "source_seconds": 6.6,
+    "reference_frame": "proof/原帧裁图/r-paint-digital-scale.jpg",
+    "frame_crop": [
+      24,
+      197,
+      102,
+      328
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#454949",
+      "#3B3D3D",
+      "#505657",
+      "#C7F5EA",
+      "#373A39"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-paint-digital-scale.jpg"
+  },
+  {
+    "key": "09-19.5",
+    "id": "r-paint-stopwatch",
+    "name": "银色秒表",
+    "asset": "assets/r-paint-stopwatch.svg",
+    "source_url": "https://www.youtube.com/watch?v=HxqtHI62otM&t=19.5s",
+    "source_seconds": 19.5,
+    "reference_frame": "proof/原帧裁图/r-paint-stopwatch.jpg",
+    "frame_crop": [
+      158,
+      186,
+      201,
+      235
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#FFFCFB",
+      "#FAE7ED",
+      "#9E9295",
+      "#85787D",
+      "#FDF1F7"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-paint-stopwatch.jpg"
+  },
+  {
+    "key": "09-11",
+    "id": "r-paint-large-swatch",
+    "name": "白围边大粉色板",
+    "asset": "assets/r-paint-large-swatch.svg",
+    "source_url": "https://www.youtube.com/watch?v=HxqtHI62otM&t=11s",
+    "source_seconds": 11.0,
+    "reference_frame": "proof/原帧裁图/r-paint-large-swatch.jpg",
+    "frame_crop": [
+      0,
+      119,
+      86,
+      232
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#F499BC",
+      "#F998BD",
+      "#F4EBEE",
+      "#F5EBEF",
+      "#FB9AC0"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-paint-large-swatch.jpg"
+  },
+  {
+    "key": "09-11",
+    "id": "r-paint-barred-window",
+    "name": "粉房间高格窗",
+    "asset": "assets/r-paint-barred-window.svg",
+    "source_url": "https://www.youtube.com/watch?v=HxqtHI62otM&t=11s",
+    "source_seconds": 11.0,
+    "reference_frame": "proof/原帧裁图/r-paint-barred-window.jpg",
+    "frame_crop": [
+      66,
+      19,
+      234,
+      116
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#FCFDFF",
+      "#BEC2D3",
+      "#8F768A",
+      "#7A7E8D",
+      "#A8A4B5"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-paint-barred-window.jpg"
+  },
+  {
+    "key": "10-16.5",
+    "id": "r-mirror-brass-telescope",
+    "name": "棕色三脚望远镜",
+    "asset": "assets/r-mirror-brass-telescope.svg",
+    "source_url": "https://www.youtube.com/watch?v=5WMQhPObNqQ&t=16.5s",
+    "source_seconds": 16.5,
+    "reference_frame": "proof/原帧裁图/r-mirror-brass-telescope.jpg",
+    "frame_crop": [
+      28,
+      199,
+      63,
+      308
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#2C1B19",
+      "#8EC289",
+      "#553B2A",
+      "#B0DB94",
+      "#DCD28A"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-mirror-brass-telescope.jpg"
+  },
+  {
+    "key": "11-32.5",
+    "id": "r-draw-photo-shop-sign",
+    "name": "摄影铺门楣招牌",
+    "asset": "assets/r-draw-photo-shop-sign.svg",
+    "source_url": "https://www.youtube.com/watch?v=LC8hYwUZ-kU&t=32.5s",
+    "source_seconds": 32.5,
+    "reference_frame": "proof/原帧裁图/r-draw-photo-shop-sign.jpg",
+    "frame_crop": [
+      0,
+      46,
+      186,
+      111
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#484B7E",
+      "#7D79A0",
+      "#807EA5",
+      "#8283AB",
+      "#625677"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-draw-photo-shop-sign.jpg"
+  },
+  {
+    "key": "11-46.5",
+    "id": "r-draw-dark-wall-plate",
+    "name": "圆窗上方壁牌",
+    "asset": "assets/r-draw-dark-wall-plate.svg",
+    "source_url": "https://www.youtube.com/watch?v=LC8hYwUZ-kU&t=46.5s",
+    "source_seconds": 46.5,
+    "reference_frame": "proof/原帧裁图/r-draw-dark-wall-plate.jpg",
+    "frame_crop": [
+      56,
+      93,
+      111,
+      119
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#0F172E",
+      "#101023",
+      "#342A3D",
+      "#181122",
+      "#493647"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-draw-dark-wall-plate.jpg"
+  },
+  {
+    "key": "11-24",
+    "id": "r-draw-porch-post",
+    "name": "木廊柱",
+    "asset": "assets/r-draw-porch-post.svg",
+    "source_url": "https://www.youtube.com/watch?v=LC8hYwUZ-kU&t=24s",
+    "source_seconds": 24.0,
+    "reference_frame": "proof/原帧裁图/r-draw-porch-post.jpg",
+    "frame_crop": [
+      145,
+      17,
+      178,
+      323
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#30222D",
+      "#B37B4E",
+      "#A96E42",
+      "#9E6B47",
+      "#7D5641"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-draw-porch-post.jpg"
+  },
+  {
+    "key": "12-30.5",
+    "id": "r-happiness-dial",
+    "name": "金色快乐计量表",
+    "asset": "assets/r-happiness-dial.svg",
+    "source_url": "https://www.youtube.com/watch?v=t3OXkhlI6NQ&t=30.5s",
+    "source_seconds": 30.5,
+    "reference_frame": "proof/原帧裁图/r-happiness-dial.jpg",
+    "frame_crop": [
+      10,
+      163,
+      218,
+      395
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#FBD051",
+      "#745141",
+      "#4D3941",
+      "#E3AD39",
+      "#624B50"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-happiness-dial.jpg"
+  },
+  {
+    "key": "12-38.5",
+    "id": "r-memory-photo-frame",
+    "name": "床头小相框",
+    "asset": "assets/r-memory-photo-frame.svg",
+    "source_url": "https://www.youtube.com/watch?v=t3OXkhlI6NQ&t=38.5s",
+    "source_seconds": 38.5,
+    "reference_frame": "proof/原帧裁图/r-memory-photo-frame.jpg",
+    "frame_crop": [
+      109,
+      199,
+      150,
+      253
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#896162",
+      "#E2BB9B",
+      "#A19893",
+      "#657998",
+      "#545879"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-memory-photo-frame.jpg"
+  },
+  {
+    "key": "12-7.5",
+    "id": "r-memory-white-pendant",
+    "name": "白圆吊灯",
+    "asset": "assets/r-memory-white-pendant.svg",
+    "source_url": "https://www.youtube.com/watch?v=t3OXkhlI6NQ&t=7.5s",
+    "source_seconds": 7.5,
+    "reference_frame": "proof/原帧裁图/r-memory-white-pendant.jpg",
+    "frame_crop": [
+      122,
+      1,
+      189,
+      107
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#F7E3DF",
+      "#8E728C",
+      "#C3A7B2",
+      "#D2B7C1",
+      "#B99BA5"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-memory-white-pendant.jpg"
+  },
+  {
+    "key": "13-35",
+    "id": "r-lucky-number-paper",
+    "name": "深色格号单",
+    "asset": "assets/r-lucky-number-paper.svg",
+    "source_url": "https://www.youtube.com/watch?v=DEe0iKH4KIw&t=35s",
+    "source_seconds": 35.0,
+    "reference_frame": "proof/原帧裁图/r-lucky-number-paper.jpg",
+    "frame_crop": [
+      14,
+      51,
+      237,
+      155
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#0C132B",
+      "#0F132D",
+      "#716175",
+      "#2F2F49",
+      "#0B0C22"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-lucky-number-paper.jpg"
+  },
+  {
+    "key": "14-16.5",
+    "id": "r-bell-bedroom-window",
+    "name": "蓝夜木格窗",
+    "asset": "assets/r-bell-bedroom-window.svg",
+    "source_url": "https://www.youtube.com/watch?v=GM9UKnZ6JFw&t=16.5s",
+    "source_seconds": 16.5,
+    "reference_frame": "proof/原帧裁图/r-bell-bedroom-window.jpg",
+    "frame_crop": [
+      84,
+      114,
+      230,
+      237
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#3D2E52",
+      "#95A9EF",
+      "#7773BC",
+      "#2E4094",
+      "#3C52B5"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-bell-bedroom-window.jpg"
+  },
+  {
+    "key": "14-16.5",
+    "id": "r-bell-oval-wall-print",
+    "name": "椭圆肖像小框",
+    "asset": "assets/r-bell-oval-wall-print.svg",
+    "source_url": "https://www.youtube.com/watch?v=GM9UKnZ6JFw&t=16.5s",
+    "source_seconds": 16.5,
+    "reference_frame": "proof/原帧裁图/r-bell-oval-wall-print.jpg",
+    "frame_crop": [
+      25,
+      171,
+      67,
+      219
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#432222",
+      "#573C3E",
+      "#C8987F",
+      "#3C1E21",
+      "#B2795D"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-bell-oval-wall-print.jpg"
+  },
+  {
+    "key": "14-39",
+    "id": "r-bell-brass-curtain-rail",
+    "name": "窗前黄铜横杆",
+    "asset": "assets/r-bell-brass-curtain-rail.svg",
+    "source_url": "https://www.youtube.com/watch?v=GM9UKnZ6JFw&t=39s",
+    "source_seconds": 39.0,
+    "reference_frame": "proof/原帧裁图/r-bell-brass-curtain-rail.jpg",
+    "frame_crop": [
+      1,
+      113,
+      177,
+      126
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#9EA6B3",
+      "#A2AAB7",
+      "#2B212A",
+      "#352D33",
+      "#6B7084"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-bell-brass-curtain-rail.jpg"
+  },
+  {
+    "key": "14-53.5",
+    "id": "r-bell-brass-bell",
+    "name": "木柱挂铜铃",
+    "asset": "assets/r-bell-brass-bell.svg",
+    "source_url": "https://www.youtube.com/watch?v=GM9UKnZ6JFw&t=53.5s",
+    "source_seconds": 53.5,
+    "reference_frame": "proof/原帧裁图/r-bell-brass-bell.jpg",
+    "frame_crop": [
+      89,
+      174,
+      143,
+      243
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#E99418",
+      "#271723",
+      "#EF9B1F",
+      "#F2BE7F",
+      "#2C1822"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-bell-brass-bell.jpg"
+  },
+  {
+    "key": "14-53.5",
+    "id": "r-bell-small-hanging-placard",
+    "name": "木柱下方小牌",
+    "asset": "assets/r-bell-small-hanging-placard.svg",
+    "source_url": "https://www.youtube.com/watch?v=GM9UKnZ6JFw&t=53.5s",
+    "source_seconds": 53.5,
+    "reference_frame": "proof/原帧裁图/r-bell-small-hanging-placard.jpg",
+    "frame_crop": [
+      22,
+      264,
+      67,
+      300
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#EBB18C",
+      "#F0B38E",
+      "#3F1919",
+      "#AF785C",
+      "#5F3F3C"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-bell-small-hanging-placard.jpg"
+  },
+  {
+    "key": "15-2.5",
+    "id": "r-cashier-name-badge",
+    "name": "红衫长方胸牌",
+    "asset": "assets/r-cashier-name-badge.svg",
+    "source_url": "https://www.youtube.com/watch?v=VKsamN3Fk4U&t=2.5s",
+    "source_seconds": 2.5,
+    "reference_frame": "proof/原帧裁图/r-cashier-name-badge.jpg",
+    "frame_crop": [
+      96,
+      74,
+      174,
+      107
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#FCFCFA",
+      "#FD433D",
+      "#554244",
+      "#FD4C46",
+      "#452E30"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-cashier-name-badge.jpg"
+  },
+  {
+    "key": "15-2.5",
+    "id": "r-cashier-blue-yellow-paper",
+    "name": "蓝黄印刷卡",
+    "asset": "assets/r-cashier-blue-yellow-paper.svg",
+    "source_url": "https://www.youtube.com/watch?v=VKsamN3Fk4U&t=2.5s",
+    "source_seconds": 2.5,
+    "reference_frame": "proof/原帧裁图/r-cashier-blue-yellow-paper.jpg",
+    "frame_crop": [
+      77,
+      197,
+      179,
+      296
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#FDF8E7",
+      "#2A85CB",
+      "#13427D",
+      "#464555",
+      "#25B3DC"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-cashier-blue-yellow-paper.jpg"
+  },
+  {
+    "key": "15-28.5",
+    "id": "r-cashier-red-counter-strip",
+    "name": "红白柜台提示条",
+    "asset": "assets/r-cashier-red-counter-strip.svg",
+    "source_url": "https://www.youtube.com/watch?v=VKsamN3Fk4U&t=28.5s",
+    "source_seconds": 28.5,
+    "reference_frame": "proof/原帧裁图/r-cashier-red-counter-strip.jpg",
+    "frame_crop": [
+      17,
+      264,
+      114,
+      288
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#FC2C22",
+      "#2E2529",
+      "#FD2F24",
+      "#F5E1D8",
+      "#FFCAC0"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-cashier-red-counter-strip.jpg"
+  },
+  {
+    "key": "15-28.5",
+    "id": "r-cashier-counter-button",
+    "name": "柜台圆顶按键座",
+    "asset": "assets/r-cashier-counter-button.svg",
+    "source_url": "https://www.youtube.com/watch?v=VKsamN3Fk4U&t=28.5s",
+    "source_seconds": 28.5,
+    "reference_frame": "proof/原帧裁图/r-cashier-counter-button.jpg",
+    "frame_crop": [
+      166,
+      230,
+      206,
+      265
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#9EB8CE",
+      "#5F5F73",
+      "#E68992",
+      "#9EAFBF",
+      "#515368"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-cashier-counter-button.jpg"
+  },
+  {
+    "key": "15-37",
+    "id": "r-cashier-round-pendant",
+    "name": "白圆球吊灯",
+    "asset": "assets/r-cashier-round-pendant.svg",
+    "source_url": "https://www.youtube.com/watch?v=VKsamN3Fk4U&t=37s",
+    "source_seconds": 37.0,
+    "reference_frame": "proof/原帧裁图/r-cashier-round-pendant.jpg",
+    "frame_crop": [
+      182,
+      25,
+      213,
+      94
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#F5F3EE",
+      "#2E2225",
+      "#CFD3E7",
+      "#514342",
+      "#FAF8F8"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-cashier-round-pendant.jpg"
+  },
+  {
+    "key": "16-3.5",
+    "id": "r-deck-yellow-lamp",
+    "name": "船舱斜挂黄灯",
+    "asset": "assets/r-deck-yellow-lamp.svg",
+    "source_url": "https://www.youtube.com/watch?v=lnYLIWP2l-I&t=3.5s",
+    "source_seconds": 3.5,
+    "reference_frame": "proof/原帧裁图/r-deck-yellow-lamp.jpg",
+    "frame_crop": [
+      56,
+      101,
+      114,
+      159
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#351814",
+      "#EEAD34",
+      "#CD912C",
+      "#B97918",
+      "#FDDC9C"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-deck-yellow-lamp.jpg"
+  },
+  {
+    "key": "16-20.5",
+    "id": "r-deck-brick-flue",
+    "name": "烤炉砖烟囱",
+    "asset": "assets/r-deck-brick-flue.svg",
+    "source_url": "https://www.youtube.com/watch?v=lnYLIWP2l-I&t=20.5s",
+    "source_seconds": 20.5,
+    "reference_frame": "proof/原帧裁图/r-deck-brick-flue.jpg",
+    "frame_crop": [
+      73,
+      22,
+      117,
+      134
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#56ADF1",
+      "#675650",
+      "#B84C22",
+      "#DE6A3A",
+      "#DC8F66"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-deck-brick-flue.jpg"
+  },
+  {
+    "key": "16-20.5",
+    "id": "r-deck-brown-boot",
+    "name": "砖炉前棕色短靴",
+    "asset": "assets/r-deck-brown-boot.svg",
+    "source_url": "https://www.youtube.com/watch?v=lnYLIWP2l-I&t=20.5s",
+    "source_seconds": 20.5,
+    "reference_frame": "proof/原帧裁图/r-deck-brown-boot.jpg",
+    "frame_crop": [
+      92,
+      304,
+      127,
+      345
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#572E10",
+      "#7B502D",
+      "#432A16",
+      "#6A3D19",
+      "#2B1609"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-deck-brown-boot.jpg"
+  },
+  {
+    "key": "17-2",
+    "id": "r-town-hanging-sign",
+    "name": "商摊金边牌",
+    "asset": "assets/r-town-hanging-sign.svg",
+    "source_url": "https://www.youtube.com/watch?v=jpFJ8Z_F-qU&t=2s",
+    "source_seconds": 2.0,
+    "reference_frame": "proof/原帧裁图/r-town-hanging-sign.jpg",
+    "frame_crop": [
+      40,
+      14,
+      223,
+      71
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#471F1D",
+      "#985B1E",
+      "#824A1B",
+      "#EDB427",
+      "#5D3823"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-town-hanging-sign.jpg"
+  },
+  {
+    "key": "17-2",
+    "id": "r-town-striped-awning",
+    "name": "红白条布棚",
+    "asset": "assets/r-town-striped-awning.svg",
+    "source_url": "https://www.youtube.com/watch?v=jpFJ8Z_F-qU&t=2s",
+    "source_seconds": 2.0,
+    "reference_frame": "proof/原帧裁图/r-town-striped-awning.jpg",
+    "frame_crop": [
+      6,
+      105,
+      237,
+      146
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#FEF4D6",
+      "#683832",
+      "#FC4144",
+      "#FC494A",
+      "#A15439"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-town-striped-awning.jpg"
+  },
+  {
+    "key": "17-27.5",
+    "id": "r-town-metal-bound-chest",
+    "name": "蓝包边木箱",
+    "asset": "assets/r-town-metal-bound-chest.svg",
+    "source_url": "https://www.youtube.com/watch?v=jpFJ8Z_F-qU&t=27.5s",
+    "source_seconds": 27.5,
+    "reference_frame": "proof/原帧裁图/r-town-metal-bound-chest.jpg",
+    "frame_crop": [
+      10,
+      169,
+      217,
+      303
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#788195",
+      "#C07226",
+      "#684836",
+      "#D68735",
+      "#C5772A"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-town-metal-bound-chest.jpg"
+  },
+  {
+    "key": "17-3.7",
+    "id": "r-town-parchment",
+    "name": "奶白烫边纸告示",
+    "asset": "assets/r-town-parchment.svg",
+    "source_url": "https://www.youtube.com/watch?v=jpFJ8Z_F-qU&t=3.7s",
+    "source_seconds": 3.7,
+    "reference_frame": "proof/原帧裁图/r-town-parchment.jpg",
+    "frame_crop": [
+      5,
+      73,
+      229,
+      359
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#B38E75",
+      "#ECCEA4",
+      "#834136",
+      "#D6BF98",
+      "#FAE1B7"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-town-parchment.jpg"
+  },
+  {
+    "key": "17-8.5",
+    "id": "r-town-inset-red-button",
+    "name": "木框红圆按钮",
+    "asset": "assets/r-town-inset-red-button.svg",
+    "source_url": "https://www.youtube.com/watch?v=jpFJ8Z_F-qU&t=8.5s",
+    "source_seconds": 8.5,
+    "reference_frame": "proof/原帧裁图/r-town-inset-red-button.jpg",
+    "frame_crop": [
+      182,
+      82,
+      223,
+      118
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#7E2A1A",
+      "#CF212C",
+      "#E12C2A",
+      "#E9352C",
+      "#FB4737"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-town-inset-red-button.jpg"
+  },
+  {
+    "key": "18-7.5",
+    "id": "r-timeline-flip-counter",
+    "name": "木框三格计数牌",
+    "asset": "assets/r-timeline-flip-counter.svg",
+    "source_url": "https://www.youtube.com/watch?v=PLe2Gu3FDuA&t=7.5s",
+    "source_seconds": 7.5,
+    "reference_frame": "proof/原帧裁图/r-timeline-flip-counter.jpg",
+    "frame_crop": [
+      1,
+      127,
+      175,
+      252
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#895728",
+      "#895727",
+      "#F7EAD4",
+      "#85572A",
+      "#21878B"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-timeline-flip-counter.jpg"
+  },
+  {
+    "key": "18-26.5",
+    "id": "r-village-round-window",
+    "name": "尖顶房圆光窗",
+    "asset": "assets/r-village-round-window.svg",
+    "source_url": "https://www.youtube.com/watch?v=PLe2Gu3FDuA&t=26.5s",
+    "source_seconds": 26.5,
+    "reference_frame": "proof/原帧裁图/r-village-round-window.jpg",
+    "frame_crop": [
+      108,
+      115,
+      138,
+      146
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#BFA3CB",
+      "#956847",
+      "#FFF695",
+      "#8D6155",
+      "#C3834E"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-village-round-window.jpg"
+  },
+  {
+    "key": "19-16.5",
+    "id": "r-house-welcome-mat",
+    "name": "门口棕色迎宾垫",
+    "asset": "assets/r-house-welcome-mat.svg",
+    "source_url": "https://www.youtube.com/watch?v=_sUAXTvJquk&t=16.5s",
+    "source_seconds": 16.5,
+    "reference_frame": "proof/原帧裁图/r-house-welcome-mat.jpg",
+    "frame_crop": [
+      49,
+      335,
+      182,
+      380
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#81593B",
+      "#421F06",
+      "#83603F",
+      "#845C3D",
+      "#815D3E"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-house-welcome-mat.jpg"
+  },
+  {
+    "key": "19-16.5",
+    "id": "r-house-exterior-lantern",
+    "name": "门边暖光壁灯",
+    "asset": "assets/r-house-exterior-lantern.svg",
+    "source_url": "https://www.youtube.com/watch?v=_sUAXTvJquk&t=16.5s",
+    "source_seconds": 16.5,
+    "reference_frame": "proof/原帧裁图/r-house-exterior-lantern.jpg",
+    "frame_crop": [
+      25,
+      138,
+      45,
+      186
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#FFF8BB",
+      "#998A74",
+      "#FAFDFB",
+      "#756E68",
+      "#677A95"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-house-exterior-lantern.jpg"
+  },
+  {
+    "key": "19-16.5",
+    "id": "r-house-number-plate",
+    "name": "门旁深色号码牌",
+    "asset": "assets/r-house-number-plate.svg",
+    "source_url": "https://www.youtube.com/watch?v=_sUAXTvJquk&t=16.5s",
+    "source_seconds": 16.5,
+    "reference_frame": "proof/原帧裁图/r-house-number-plate.jpg",
+    "frame_crop": [
+      181,
+      173,
+      223,
+      191
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#283A50",
+      "#232C3E",
+      "#2B272E",
+      "#212736",
+      "#988562"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-house-number-plate.jpg"
+  },
+  {
+    "key": "19-18.5",
+    "id": "r-hall-for-rent-plate",
+    "name": "红边租赁壁牌",
+    "asset": "assets/r-hall-for-rent-plate.svg",
+    "source_url": "https://www.youtube.com/watch?v=_sUAXTvJquk&t=18.5s",
+    "source_seconds": 18.5,
+    "reference_frame": "proof/原帧裁图/r-hall-for-rent-plate.jpg",
+    "frame_crop": [
+      189,
+      221,
+      240,
+      280
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#8A6B71",
+      "#92757A",
+      "#4F1C1B",
+      "#683736",
+      "#A48181"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-hall-for-rent-plate.jpg"
+  },
+  {
+    "key": "20-19.5",
+    "id": "r-counter-prize-header",
+    "name": "柜台上方红边招牌",
+    "asset": "assets/r-counter-prize-header.svg",
+    "source_url": "https://www.youtube.com/watch?v=eQR3pgMiUF0&t=19.5s",
+    "source_seconds": 19.5,
+    "reference_frame": "proof/原帧裁图/r-counter-prize-header.jpg",
+    "frame_crop": [
+      84,
+      29,
+      239,
+      110
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#56473C",
+      "#EADDCE",
+      "#E3DCD8",
+      "#DAC3B0",
+      "#E5C7AE"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-counter-prize-header.jpg"
+  },
+  {
+    "key": "20-32.5",
+    "id": "r-counter-night-notice",
+    "name": "夜窗边白底告示",
+    "asset": "assets/r-counter-night-notice.svg",
+    "source_url": "https://www.youtube.com/watch?v=eQR3pgMiUF0&t=32.5s",
+    "source_seconds": 32.5,
+    "reference_frame": "proof/原帧裁图/r-counter-night-notice.jpg",
+    "frame_crop": [
+      168,
+      206,
+      191,
+      237
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#693F3D",
+      "#EECAB3",
+      "#A16042",
+      "#8F809F",
+      "#DEAD94"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-counter-night-notice.jpg"
+  },
+  {
+    "key": "22-21.5",
+    "id": "r-study-bare-bulb",
+    "name": "书房暖色裸灯泡",
+    "asset": "assets/r-study-bare-bulb.svg",
+    "source_url": "https://www.youtube.com/watch?v=PL-Yro2meY4&t=21.5s",
+    "source_seconds": 21.5,
+    "reference_frame": "proof/原帧裁图/r-study-bare-bulb.jpg",
+    "frame_crop": [
+      102,
+      49,
+      122,
+      108
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#9A6935",
+      "#251209",
+      "#FEFCFC",
+      "#39200E",
+      "#42210C"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-study-bare-bulb.jpg"
+  },
+  {
+    "key": "22-21.5",
+    "id": "r-study-phonograph-horn",
+    "name": "深金色留声机喇叭",
+    "asset": "assets/r-study-phonograph-horn.svg",
+    "source_url": "https://www.youtube.com/watch?v=PL-Yro2meY4&t=21.5s",
+    "source_seconds": 21.5,
+    "reference_frame": "proof/原帧裁图/r-study-phonograph-horn.jpg",
+    "frame_crop": [
+      25,
+      137,
+      74,
+      196
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#1C0C02",
+      "#4C2809",
+      "#522E0D",
+      "#401E07",
+      "#2C1305"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-study-phonograph-horn.jpg"
+  },
+  {
+    "key": "22-21.5",
+    "id": "r-study-round-side-table",
+    "name": "三腿圆桌",
+    "asset": "assets/r-study-round-side-table.svg",
+    "source_url": "https://www.youtube.com/watch?v=PL-Yro2meY4&t=21.5s",
+    "source_seconds": 21.5,
+    "reference_frame": "proof/原帧裁图/r-study-round-side-table.jpg",
+    "frame_crop": [
+      10,
+      284,
+      66,
+      363
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#260E04",
+      "#3D1D0A",
+      "#45200B",
+      "#8F4E20",
+      "#502911"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-study-round-side-table.jpg"
+  },
+  {
+    "key": "22-8.5",
+    "id": "r-study-white-saucer",
+    "name": "地毯前白浅碟",
+    "asset": "assets/r-study-white-saucer.svg",
+    "source_url": "https://www.youtube.com/watch?v=PL-Yro2meY4&t=8.5s",
+    "source_seconds": 8.5,
+    "reference_frame": "proof/原帧裁图/r-study-white-saucer.jpg",
+    "frame_crop": [
+      34,
+      328,
+      82,
+      353
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#442415",
+      "#BAB7AD",
+      "#A09F9A",
+      "#CFC3B3",
+      "#DAD6C4"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-study-white-saucer.jpg"
+  },
+  {
+    "key": "22-3.5",
+    "id": "r-study-wall-speaker",
+    "name": "椭圆木挡板小音箱",
+    "asset": "assets/r-study-wall-speaker.svg",
+    "source_url": "https://www.youtube.com/watch?v=PL-Yro2meY4&t=3.5s",
+    "source_seconds": 3.5,
+    "reference_frame": "proof/原帧裁图/r-study-wall-speaker.jpg",
+    "frame_crop": [
+      205,
+      122,
+      239,
+      187
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#80614A",
+      "#342118",
+      "#221A14",
+      "#332119",
+      "#23201A"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-study-wall-speaker.jpg"
+  },
+  {
+    "key": "23-6.5",
+    "id": "r-island-botanical-plate",
+    "name": "植物图谱卡",
+    "asset": "assets/r-island-botanical-plate.svg",
+    "source_url": "https://www.youtube.com/watch?v=uRkLhDrKQeU&t=6.5s",
+    "source_seconds": 6.5,
+    "reference_frame": "proof/原帧裁图/r-island-botanical-plate.jpg",
+    "frame_crop": [
+      16,
+      71,
+      205,
+      364
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#DFD9C2",
+      "#CCBFA3",
+      "#DACBAF",
+      "#E6D9C0",
+      "#D8C5A7"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-island-botanical-plate.jpg"
+  },
+  {
+    "key": "23-35.5",
+    "id": "r-island-green-coconut",
+    "name": "短柄绿椰子",
+    "asset": "assets/r-island-green-coconut.svg",
+    "source_url": "https://www.youtube.com/watch?v=uRkLhDrKQeU&t=35.5s",
+    "source_seconds": 35.5,
+    "reference_frame": "proof/原帧裁图/r-island-green-coconut.jpg",
+    "frame_crop": [
+      164,
+      182,
+      223,
+      264
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#C2E8FF",
+      "#353B52",
+      "#889965",
+      "#9D9A54",
+      "#96A75E"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-island-green-coconut.jpg"
+  },
+  {
+    "key": "24-28.5",
+    "id": "r-lab-round-screen",
+    "name": "青框圆形观察屏",
+    "asset": "assets/r-lab-round-screen.svg",
+    "source_url": "https://www.youtube.com/watch?v=eSRnuL-fVSE&t=28.5s",
+    "source_seconds": 28.5,
+    "reference_frame": "proof/原帧裁图/r-lab-round-screen.jpg",
+    "frame_crop": [
+      6,
+      101,
+      231,
+      323
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#183153",
+      "#EFE7D9",
+      "#142949",
+      "#2A4061",
+      "#213B5D"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-lab-round-screen.jpg"
+  },
+  {
+    "key": "24-26.2",
+    "id": "r-lab-small-switch",
+    "name": "黄色边框小电源座",
+    "asset": "assets/r-lab-small-switch.svg",
+    "source_url": "https://www.youtube.com/watch?v=eSRnuL-fVSE&t=26.2s",
+    "source_seconds": 26.2,
+    "reference_frame": "proof/原帧裁图/r-lab-small-switch.jpg",
+    "frame_crop": [
+      156,
+      258,
+      194,
+      276
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#584D4E",
+      "#F5ECE2",
+      "#4D4547",
+      "#DEC762",
+      "#706243"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-lab-small-switch.jpg"
+  },
+  {
+    "key": "24-26.2",
+    "id": "r-lab-wall-neuro-print",
+    "name": "实验室竖版图卡",
+    "asset": "assets/r-lab-wall-neuro-print.svg",
+    "source_url": "https://www.youtube.com/watch?v=eSRnuL-fVSE&t=26.2s",
+    "source_seconds": 26.2,
+    "reference_frame": "proof/原帧裁图/r-lab-wall-neuro-print.jpg",
+    "frame_crop": [
+      52,
+      43,
+      111,
+      179
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#F4ECE0",
+      "#F3EBE1",
+      "#E9E4DC",
+      "#A08E81",
+      "#F4EBE1"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-lab-wall-neuro-print.jpg"
+  },
+  {
+    "key": "24-3.5",
+    "id": "r-lab-glass-jar",
+    "name": "实验桌透明罐",
+    "asset": "assets/r-lab-glass-jar.svg",
+    "source_url": "https://www.youtube.com/watch?v=eSRnuL-fVSE&t=3.5s",
+    "source_seconds": 3.5,
+    "reference_frame": "proof/原帧裁图/r-lab-glass-jar.jpg",
+    "frame_crop": [
+      78,
+      150,
+      190,
+      275
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#F9D96E",
+      "#F5994A",
+      "#ECB374",
+      "#FAE6B1",
+      "#F7DF7A"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-lab-glass-jar.jpg"
+  },
+  {
+    "key": "24-3.5",
+    "id": "r-lab-blue-hanging-shade",
+    "name": "蓝色斜挂灯罩",
+    "asset": "assets/r-lab-blue-hanging-shade.svg",
+    "source_url": "https://www.youtube.com/watch?v=eSRnuL-fVSE&t=3.5s",
+    "source_seconds": 3.5,
+    "reference_frame": "proof/原帧裁图/r-lab-blue-hanging-shade.jpg",
+    "frame_crop": [
+      196,
+      85,
+      239,
+      144
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#306D88",
+      "#313847",
+      "#3F87A2",
+      "#2A5F7A",
+      "#23556E"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-lab-blue-hanging-shade.jpg"
+  },
+  {
+    "key": "25-55.5",
+    "id": "r-road-dashboard-phone",
+    "name": "蓝紫亮屏手机",
+    "asset": "assets/r-road-dashboard-phone.svg",
+    "source_url": "https://www.youtube.com/watch?v=fRiuArwaa5E&t=55.5s",
+    "source_seconds": 55.5,
+    "reference_frame": "proof/原帧裁图/r-road-dashboard-phone.jpg",
+    "frame_crop": [
+      61,
+      99,
+      201,
+      329
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#FCFCFC",
+      "#1D1729",
+      "#8982EA",
+      "#697BD1",
+      "#D9BFEC"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-road-dashboard-phone.jpg"
+  },
+  {
+    "key": "25-8.5",
+    "id": "r-road-stop-sign",
+    "name": "八角红停牌",
+    "asset": "assets/r-road-stop-sign.svg",
+    "source_url": "https://www.youtube.com/watch?v=fRiuArwaa5E&t=8.5s",
+    "source_seconds": 8.5,
+    "reference_frame": "proof/原帧裁图/r-road-stop-sign.jpg",
+    "frame_crop": [
+      8,
+      1,
+      78,
+      66
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#CB011D",
+      "#DC021D",
+      "#D3011D",
+      "#E0C8D4",
+      "#C2ADC2"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-road-stop-sign.jpg"
+  },
+  {
+    "key": "25-8.5",
+    "id": "r-road-please-sign",
+    "name": "路边棕色小牌",
+    "asset": "assets/r-road-please-sign.svg",
+    "source_url": "https://www.youtube.com/watch?v=fRiuArwaa5E&t=8.5s",
+    "source_seconds": 8.5,
+    "reference_frame": "proof/原帧裁图/r-road-please-sign.jpg",
+    "frame_crop": [
+      6,
+      238,
+      74,
+      272
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#684436",
+      "#540809",
+      "#5D382C",
+      "#D99F4F",
+      "#E5B35D"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-road-please-sign.jpg"
+  },
+  {
+    "key": "25-13.5",
+    "id": "r-road-hubcap",
+    "name": "路面深灰圆轮盖",
+    "asset": "assets/r-road-hubcap.svg",
+    "source_url": "https://www.youtube.com/watch?v=fRiuArwaa5E&t=13.5s",
+    "source_seconds": 13.5,
+    "reference_frame": "proof/原帧裁图/r-road-hubcap.jpg",
+    "frame_crop": [
+      125,
+      334,
+      198,
+      397
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#4F4461",
+      "#2B2535",
+      "#3A2321",
+      "#DBD1CF",
+      "#5E4F67"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-road-hubcap.jpg"
+  },
+  {
+    "key": "02-29",
+    "id": "r-rail-wood-carriage-window",
+    "name": "木车厢拱窗",
+    "asset": "assets/r-rail-wood-carriage-window.svg",
+    "source_url": "https://www.youtube.com/watch?v=7xS87iActkU&t=29s",
+    "source_seconds": 29.0,
+    "reference_frame": "proof/原帧裁图/r-rail-wood-carriage-window.jpg",
+    "frame_crop": [
+      14,
+      170,
+      75,
+      245
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#634152",
+      "#311014",
+      "#DFBE92",
+      "#716D96",
+      "#351317"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-rail-wood-carriage-window.jpg"
+  },
+  {
+    "key": "04-6",
+    "id": "r-bank-brass-chandelier",
+    "name": "蓝顶金色吊灯",
+    "asset": "assets/r-bank-brass-chandelier.svg",
+    "source_url": "https://www.youtube.com/watch?v=7dGWuCeZ8Ic&t=6s",
+    "source_seconds": 6.0,
+    "reference_frame": "proof/原帧裁图/r-bank-brass-chandelier.jpg",
+    "frame_crop": [
+      102,
+      5,
+      239,
+      116
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#CDB56D",
+      "#624C34",
+      "#EDD78D",
+      "#FDF7BF",
+      "#314069"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-bank-brass-chandelier.jpg"
+  },
+  {
+    "key": "04-31",
+    "id": "r-bank-metal-double-door",
+    "name": "深色带窄窗双门上半",
+    "asset": "assets/r-bank-metal-double-door.svg",
+    "source_url": "https://www.youtube.com/watch?v=7dGWuCeZ8Ic&t=31s",
+    "source_seconds": 31.0,
+    "reference_frame": "proof/原帧裁图/r-bank-metal-double-door.jpg",
+    "frame_crop": [
+      86,
+      154,
+      238,
+      283
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#2A2D2F",
+      "#837054",
+      "#534E44",
+      "#988464",
+      "#695B47"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-bank-metal-double-door.jpg"
+  },
+  {
+    "key": "05-15.5",
+    "id": "r-tent-gold-emblem-board",
+    "name": "帐内金底徽章门牌",
+    "asset": "assets/r-tent-gold-emblem-board.svg",
+    "source_url": "https://www.youtube.com/watch?v=R-mWVMM-LAs&t=15.5s",
+    "source_seconds": 15.5,
+    "reference_frame": "proof/原帧裁图/r-tent-gold-emblem-board.jpg",
+    "frame_crop": [
+      37,
+      74,
+      110,
+      123
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#7F5836",
+      "#3E3B50",
+      "#764C34",
+      "#352224",
+      "#541914"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-tent-gold-emblem-board.jpg"
+  },
+  {
+    "key": "06-25",
+    "id": "r-speed-stand-number-display",
+    "name": "黑窗测速读数牌",
+    "asset": "assets/r-speed-stand-number-display.svg",
+    "source_url": "https://www.youtube.com/watch?v=aD73kaL_PtY&t=25s",
+    "source_seconds": 25.0,
+    "reference_frame": "proof/原帧裁图/r-speed-stand-number-display.jpg",
+    "frame_crop": [
+      42,
+      62,
+      91,
+      124
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#2E2E33",
+      "#453832",
+      "#E3E1DA",
+      "#3B3432",
+      "#888988"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-speed-stand-number-display.jpg"
+  },
+  {
+    "key": "06-29",
+    "id": "r-speed-red-bulb-arrow",
+    "name": "红色灯泡弯箭牌",
+    "asset": "assets/r-speed-red-bulb-arrow.svg",
+    "source_url": "https://www.youtube.com/watch?v=aD73kaL_PtY&t=29s",
+    "source_seconds": 29.0,
+    "reference_frame": "proof/原帧裁图/r-speed-red-bulb-arrow.jpg",
+    "frame_crop": [
+      33,
+      93,
+      145,
+      247
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#FEEED3",
+      "#ED5E54",
+      "#FC544E",
+      "#FC7064",
+      "#9E5547"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-speed-red-bulb-arrow.jpg"
+  },
+  {
+    "key": "09-9",
+    "id": "r-paint-ceiling-fluorescent",
+    "name": "粉房细长荧光灯",
+    "asset": "assets/r-paint-ceiling-fluorescent.svg",
+    "source_url": "https://www.youtube.com/watch?v=HxqtHI62otM&t=9s",
+    "source_seconds": 9.0,
+    "reference_frame": "proof/原帧裁图/r-paint-ceiling-fluorescent.jpg",
+    "frame_crop": [
+      73,
+      93,
+      161,
+      115
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#896D7C",
+      "#EBDCE3",
+      "#756577",
+      "#92BAEB",
+      "#F4E6EC"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-paint-ceiling-fluorescent.jpg"
+  },
+  {
+    "key": "09-9",
+    "id": "r-paint-black-grille",
+    "name": "粉房通风格栅",
+    "asset": "assets/r-paint-black-grille.svg",
+    "source_url": "https://www.youtube.com/watch?v=HxqtHI62otM&t=9s",
+    "source_seconds": 9.0,
+    "reference_frame": "proof/原帧裁图/r-paint-black-grille.jpg",
+    "frame_crop": [
+      170,
+      1,
+      238,
+      43
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#251A2B",
+      "#312B3C",
+      "#594759",
+      "#534658",
+      "#645466"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-paint-black-grille.jpg"
+  },
+  {
+    "key": "09-16",
+    "id": "r-paint-room-number",
+    "name": "门楣小方号牌",
+    "asset": "assets/r-paint-room-number.svg",
+    "source_url": "https://www.youtube.com/watch?v=HxqtHI62otM&t=16s",
+    "source_seconds": 16.0,
+    "reference_frame": "proof/原帧裁图/r-paint-room-number.jpg",
+    "frame_crop": [
+      65,
+      115,
+      94,
+      131
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#AEC4CE",
+      "#204264",
+      "#446277",
+      "#4D6B7F",
+      "#57768B"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-paint-room-number.jpg"
+  },
+  {
+    "key": "10-43",
+    "id": "r-race-white-milk-bottle",
+    "name": "柜台米白玻璃瓶",
+    "asset": "assets/r-race-white-milk-bottle.svg",
+    "source_url": "https://www.youtube.com/watch?v=5WMQhPObNqQ&t=43s",
+    "source_seconds": 43.0,
+    "reference_frame": "proof/原帧裁图/r-race-white-milk-bottle.jpg",
+    "frame_crop": [
+      106,
+      161,
+      127,
+      232
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#998989",
+      "#91807E",
+      "#B6ADBF",
+      "#472F37",
+      "#7D6E77"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-race-white-milk-bottle.jpg"
+  },
+  {
+    "key": "11-50",
+    "id": "r-draw-yellow-wall-warning",
+    "name": "黄底黑字墙牌",
+    "asset": "assets/r-draw-yellow-wall-warning.svg",
+    "source_url": "https://www.youtube.com/watch?v=LC8hYwUZ-kU&t=50s",
+    "source_seconds": 50.0,
+    "reference_frame": "proof/原帧裁图/r-draw-yellow-wall-warning.jpg",
+    "frame_crop": [
+      188,
+      119,
+      234,
+      182
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#19554C",
+      "#F3A946",
+      "#D88F3C",
+      "#F4AE4C",
+      "#F4B355"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-draw-yellow-wall-warning.jpg"
+  },
+  {
+    "key": "12-19",
+    "id": "r-memory-pink-flamingo-float",
+    "name": "泳池粉鸟浮具",
+    "asset": "assets/r-memory-pink-flamingo-float.svg",
+    "source_url": "https://www.youtube.com/watch?v=t3OXkhlI6NQ&t=19s",
+    "source_seconds": 19.0,
+    "reference_frame": "proof/原帧裁图/r-memory-pink-flamingo-float.jpg",
+    "frame_crop": [
+      24,
+      250,
+      61,
+      281
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#8B8FC6",
+      "#C75A76",
+      "#8E446F",
+      "#EB7086",
+      "#875A94"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-memory-pink-flamingo-float.jpg"
+  },
+  {
+    "key": "12-32",
+    "id": "r-memory-red-hydrant",
+    "name": "夜街红色消防栓",
+    "asset": "assets/r-memory-red-hydrant.svg",
+    "source_url": "https://www.youtube.com/watch?v=t3OXkhlI6NQ&t=32s",
+    "source_seconds": 32.0,
+    "reference_frame": "proof/原帧裁图/r-memory-red-hydrant.jpg",
+    "frame_crop": [
+      30,
+      230,
+      67,
+      293
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#140922",
+      "#2E1026",
+      "#37142C",
+      "#373D98",
+      "#B36459"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-memory-red-hydrant.jpg"
+  },
+  {
+    "key": "14-46",
+    "id": "r-bell-wayfinding-west",
+    "name": "木桩西向箭牌",
+    "asset": "assets/r-bell-wayfinding-west.svg",
+    "source_url": "https://www.youtube.com/watch?v=GM9UKnZ6JFw&t=46s",
+    "source_seconds": 46.0,
+    "reference_frame": "proof/原帧裁图/r-bell-wayfinding-west.jpg",
+    "frame_crop": [
+      41,
+      122,
+      107,
+      150
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#B3AA87",
+      "#5D3228",
+      "#BEB38F",
+      "#835D4E",
+      "#99C6FC"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-bell-wayfinding-west.jpg"
+  },
+  {
+    "key": "15-0.7",
+    "id": "r-cashier-green-pendant",
+    "name": "绿色圆罩吊灯",
+    "asset": "assets/r-cashier-green-pendant.svg",
+    "source_url": "https://www.youtube.com/watch?v=VKsamN3Fk4U&t=0.7s",
+    "source_seconds": 0.7,
+    "reference_frame": "proof/原帧裁图/r-cashier-green-pendant.jpg",
+    "frame_crop": [
+      89,
+      13,
+      155,
+      115
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#163025",
+      "#261814",
+      "#C2A681",
+      "#442C22",
+      "#D0B28C"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-cashier-green-pendant.jpg"
+  },
+  {
+    "key": "15-0.7",
+    "id": "r-cashier-black-reader",
+    "name": "台面黑色读数屏",
+    "asset": "assets/r-cashier-black-reader.svg",
+    "source_url": "https://www.youtube.com/watch?v=VKsamN3Fk4U&t=0.7s",
+    "source_seconds": 0.7,
+    "reference_frame": "proof/原帧裁图/r-cashier-black-reader.jpg",
+    "frame_crop": [
+      45,
+      240,
+      99,
+      296
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#031811",
+      "#221519",
+      "#152521",
+      "#2A2327",
+      "#27181A"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-cashier-black-reader.jpg"
+  },
+  {
+    "key": "20-40",
+    "id": "r-counter-night-red-lantern",
+    "name": "紫巷暖红圆灯",
+    "asset": "assets/r-counter-night-red-lantern.svg",
+    "source_url": "https://www.youtube.com/watch?v=eQR3pgMiUF0&t=40s",
+    "source_seconds": 40.0,
+    "reference_frame": "proof/原帧裁图/r-counter-night-red-lantern.jpg",
+    "frame_crop": [
+      202,
+      149,
+      239,
+      204
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#46214A",
+      "#D7270D",
+      "#F23013",
+      "#F24B1F",
+      "#CB3B1A"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-counter-night-red-lantern.jpg"
+  },
+  {
+    "key": "22-29",
+    "id": "r-study-key-sketch-note",
+    "name": "图钉钥匙图卡",
+    "asset": "assets/r-study-key-sketch-note.svg",
+    "source_url": "https://www.youtube.com/watch?v=PL-Yro2meY4&t=29s",
+    "source_seconds": 29.0,
+    "reference_frame": "proof/原帧裁图/r-study-key-sketch-note.jpg",
+    "frame_crop": [
+      77,
+      109,
+      186,
+      228
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#F5DEB4",
+      "#F1D3A5",
+      "#ECCE9F",
+      "#BE8F60",
+      "#F5DCB1"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-study-key-sketch-note.jpg"
+  },
+  {
+    "key": "22-29",
+    "id": "r-study-boot-sketch-note",
+    "name": "图钉靴子图卡",
+    "asset": "assets/r-study-boot-sketch-note.svg",
+    "source_url": "https://www.youtube.com/watch?v=PL-Yro2meY4&t=29s",
+    "source_seconds": 29.0,
+    "reference_frame": "proof/原帧裁图/r-study-boot-sketch-note.jpg",
+    "frame_crop": [
+      153,
+      282,
+      238,
+      397
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#4D2413",
+      "#D8A475",
+      "#C69366",
+      "#DCAA79",
+      "#91684B"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-study-boot-sketch-note.jpg"
+  },
+  {
+    "key": "22-33",
+    "id": "r-study-bed-dark-window",
+    "name": "床后细格窗框",
+    "asset": "assets/r-study-bed-dark-window.svg",
+    "source_url": "https://www.youtube.com/watch?v=PL-Yro2meY4&t=33s",
+    "source_seconds": 33.0,
+    "reference_frame": "proof/原帧裁图/r-study-bed-dark-window.jpg",
+    "frame_crop": [
+      50,
+      119,
+      206,
+      289
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#130A09",
+      "#30271A",
+      "#000003",
+      "#493C29",
+      "#241914"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-study-bed-dark-window.jpg"
+  },
+  {
+    "key": "24-16",
+    "id": "r-lab-blue-laptop",
+    "name": "桌上蓝色笔记本",
+    "asset": "assets/r-lab-blue-laptop.svg",
+    "source_url": "https://www.youtube.com/watch?v=eSRnuL-fVSE&t=16s",
+    "source_seconds": 16.0,
+    "reference_frame": "proof/原帧裁图/r-lab-blue-laptop.jpg",
+    "frame_crop": [
+      42,
+      209,
+      117,
+      257
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#70C5E5",
+      "#E7E1D8",
+      "#77CCE5",
+      "#B1C6CB",
+      "#8AD3E5"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-lab-blue-laptop.jpg"
+  },
+  {
+    "key": "10-30",
+    "id": "r-race-pennant-line",
+    "name": "赛场彩色小旗串",
+    "asset": "assets/r-race-pennant-line.svg",
+    "source_url": "https://www.youtube.com/watch?v=5WMQhPObNqQ&t=30s",
+    "source_seconds": 30.0,
+    "reference_frame": "proof/原帧裁图/r-race-pennant-line.jpg",
+    "frame_crop": [
+      33,
+      122,
+      238,
+      147
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#2D5059",
+      "#1F4557",
+      "#2C598E",
+      "#2D4750",
+      "#F5EAD5"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-race-pennant-line.jpg"
+  },
+  {
+    "key": "18-26.5",
+    "id": "r-village-green-white-awning",
+    "name": "绿白街铺尖棚",
+    "asset": "assets/r-village-green-white-awning.svg",
+    "source_url": "https://www.youtube.com/watch?v=PLe2Gu3FDuA&t=26.5s",
+    "source_seconds": 26.5,
+    "reference_frame": "proof/原帧裁图/r-village-green-white-awning.jpg",
+    "frame_crop": [
+      188,
+      147,
+      239,
+      194
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#203561",
+      "#416982",
+      "#4C8194",
+      "#236776",
+      "#175160"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-village-green-white-awning.jpg"
+  },
+  {
+    "key": "19-18.5",
+    "id": "r-hall-round-face-medallion",
+    "name": "走廊圆脸挂件",
+    "asset": "assets/r-hall-round-face-medallion.svg",
+    "source_url": "https://www.youtube.com/watch?v=_sUAXTvJquk&t=18.5s",
+    "source_seconds": 18.5,
+    "reference_frame": "proof/原帧裁图/r-hall-round-face-medallion.jpg",
+    "frame_crop": [
+      153,
+      107,
+      205,
+      164
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#C48D7E",
+      "#CB9A8E",
+      "#DF9886",
+      "#B48275",
+      "#AC7366"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-hall-round-face-medallion.jpg"
+  },
+  {
+    "key": "25-39",
+    "id": "r-road-counter-2-cell",
+    "name": "室外计数箱黑白数字翻片",
+    "asset": "assets/r-road-counter-2-cell.svg",
+    "source_url": "https://www.youtube.com/watch?v=fRiuArwaa5E&t=39s",
+    "source_seconds": 39.0,
+    "reference_frame": "proof/原帧裁图/r-road-counter-2-cell.jpg",
+    "frame_crop": [
+      49,
+      145,
+      115,
+      249
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#FCFCFA",
+      "#342B27",
+      "#5F5046",
+      "#27201F",
+      "#3C322F"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-road-counter-2-cell.jpg"
+  },
+  {
+    "key": "24-3.5",
+    "id": "r-lab-orange-single-drawer",
+    "name": "浅橙木抽屉面",
+    "asset": "assets/r-lab-orange-single-drawer.svg",
+    "source_url": "https://www.youtube.com/watch?v=eSRnuL-fVSE&t=3.5s",
+    "source_seconds": 3.5,
+    "reference_frame": "proof/原帧裁图/r-lab-orange-single-drawer.jpg",
+    "frame_crop": [
+      37,
+      311,
+      233,
+      376
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#DD9A57",
+      "#CC884A",
+      "#B57A46",
+      "#E2A05B",
+      "#BF7C43"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-lab-orange-single-drawer.jpg"
+  },
+  {
+    "key": "24-3.5",
+    "id": "r-lab-board-paper-diagram",
+    "name": "木挂板白色草图",
+    "asset": "assets/r-lab-board-paper-diagram.svg",
+    "source_url": "https://www.youtube.com/watch?v=eSRnuL-fVSE&t=3.5s",
+    "source_seconds": 3.5,
+    "reference_frame": "proof/原帧裁图/r-lab-board-paper-diagram.jpg",
+    "frame_crop": [
+      86,
+      102,
+      127,
+      132
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#ECE3D2",
+      "#E9E0D0",
+      "#CAB8AB",
+      "#B49175",
+      "#E4D5C8"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-lab-board-paper-diagram.jpg"
+  },
+  {
+    "key": "04-52.5",
+    "id": "r-bank-wall-fire-cylinder",
+    "name": "墙挂红色灭火器",
+    "asset": "assets/r-bank-wall-fire-cylinder.svg",
+    "source_url": "https://www.youtube.com/watch?v=7dGWuCeZ8Ic&t=52.5s",
+    "source_seconds": 52.5,
+    "reference_frame": "proof/原帧裁图/r-bank-wall-fire-cylinder.jpg",
+    "frame_crop": [
+      213,
+      222,
+      230,
+      273
+    ],
+    "frame_resolution": [
+      240,
+      426
+    ],
+    "mask_input_grid": [
+      180,
+      320
+    ],
+    "method": "手圈可见轮廓，以该帧分区量化为 SVG；画面受光色，不是固有色",
+    "color_area": [
+      "#B5151A",
+      "#C2171B",
+      "#B99692",
+      "#A7A8A1",
+      "#D11817"
+    ],
+    "quality": "静态可见轮廓；需精修才适合近景",
+    "reference_crop": "proof/原帧裁图/r-bank-wall-fire-cylinder.jpg"
+  },
+  {
+    "state_assets": {
+      "idle": "assets/mix-exhibit-receipt-counter.svg",
+      "counted": "assets/mix-exhibit-receipt-counter-counted.svg"
+    },
+    "id": "mix-exhibit-receipt-counter",
+    "name": "展馆回执计数箱",
+    "asset": "assets/mix-exhibit-receipt-counter.svg",
+    "type": "组合衍生件",
+    "source_ids": [
+      "r-blue-handle-case",
+      "r-cashier-black-reader",
+      "r-town-inset-red-button"
+    ],
+    "added_layers": [
+      "guide-assembly",
+      "slot-assembly",
+      "editable-digit-window",
+      "machine-sticker",
+      "pilot-flare"
+    ],
+    "states": [
+      "静置 00",
+      "收到纸签：红灯短闪，数字变 01"
+    ],
+    "note": "窗口和指示灯在固定角度已随动画测试；不是原视频里现成的计数箱，也不是全角度 3D 道具。"
+  }
+]
