@@ -1,3 +1,4 @@
+import {verifyMineSeven} from "../rail/mine-seven.mjs";
 import {verifyMinerFrames} from "../rail/mine-character.mjs";
 import {verifyAssetFrames} from "../rail/asset-policy.mjs";
 import {railSkills,railWebpack} from "./rail-skills-input.mjs";
@@ -32,16 +33,21 @@ const composition = await selectComposition({ serveUrl, id: comp, inputProps: ge
 const silent = out.replace(/\.mp4$/, "_silent.mp4");
 let last = -1;
 const fx = new Set();
-const railFrames=new Map();
+const railFrames=new Map(), railPost=new Map();
 await renderMedia({ composition, serveUrl, inputProps: generated, codec: "h264", crf: 20, scale: Number(opt("--scale", "0.5")), outputLocation: silent,
   browserExecutable, chromiumOptions, timeoutInMilliseconds: 300000, ...(opt("--concurrency", null) ? { concurrency: Number(opt("--concurrency", null)) } : {}), ...(range ? { frameRange: range } : {}),
-  onBrowserLog: (l) => { if (l.text.includes("[FX]")) fx.add(l.text.trim()); if(l.text.startsWith("RAIL_NATIVE ")) {const f=JSON.parse(l.text.slice(12));railFrames.set(f.frame,f);} },
+  onBrowserLog: (l) => { if (l.text.includes("[FX]")) fx.add(l.text.trim()); if(l.text.startsWith("RAIL_NATIVE ")) {const f=JSON.parse(l.text.slice(12));railFrames.set(f.frame,f);} if(l.text.startsWith('RAIL_POST ')){const f=JSON.parse(l.text.slice(10));railPost.set(f.frame,f);} },
   onProgress: ({ progress }) => { const p = Math.floor(progress * 10); if (p !== last) { last = p; console.log(`render ${Math.round(progress * 100)} %`); } } });
 console.log([...fx].join("\n"));
 if(generated.railSkills){
   if(!railFrames.size)throw Error('片段没有实际进入已接技能的原 Rail 镜头，禁止交付');
   if(generated.railSkills.shot==='mine-sift'){
     const seen=[...railFrames.values()].sort((a,b)=>a.frame-b.frame),first=range?.[0]??0,last=range?.[1]??composition.durationInFrames-1;
+    for(const f of seen){
+      if(!f.executed?.color||!railPost.has(f.frame))throw Error('缺少色彩实际记录 F'+f.frame);
+      Object.assign(f.executed.color,railPost.get(f.frame));
+    }
+    verifyMineSeven(generated.railSkills,seen,first,last);
     verifyAssetFrames(generated.railSkills.assets.panSurface,seen,first,last);
     verifyMinerFrames(generated.railSkills.assets.character,seen,first,last);
   }

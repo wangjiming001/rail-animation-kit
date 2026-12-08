@@ -1,3 +1,4 @@
+import {mineWorldContract,validateMineContract} from "./mine-seven.mjs";
 import {validateMinerBinding} from "./mine-character.mjs";
 import {minePanSurface,resolveAsset,sameAsset} from "./asset-policy.mjs";
 /** The original Rail world and cut timeline are still the executors. This registry only binds supported native assets. */
@@ -36,11 +37,10 @@ const mapFrames=()=>Array.from({length:128},(_,f)=>{
 function compileMine(brief){
  const p=brief.plan, inventory=brief.inventory;
  return {schema:1,id:'r.mine.sift-native.v1',shot:'mine-sift',narration:brief.narration,grade:'day',
-  story:{decision:p?.appliedShotSkill?.id},prop:{id:p?.propId},space:{id:p?.set,actor:p?.actorId},
-  environment:{ids:p?.surroundIds},lighting:{id:p?.lightingId},color:{id:p?.paletteId},
-  continuity:{id:p?.actionId},frameMap:mapFrames(),plan:p,inventory,assets:{panSurface:resolveAsset(minePanSurface,inventory),character:validateMinerBinding(brief.character)}};
+  ...mineWorldContract(p),frameMap:mapFrames(),plan:p,inventory,assets:{panSurface:resolveAsset(minePanSurface,inventory),character:validateMinerBinding(brief.character)}};
 }
 function validateMine(s){
+ validateMineContract(s);
  const p=s.plan, bad=x=>{if(!x)throw Error('矿洞七项配置没有完整绑定，禁止替换成默认镜头');};
  bad(s.schema===1&&s.id==='r.mine.sift-native.v1'&&typeof s.narration==='string'&&Boolean(s.narration.trim())&&s.grade==='day');
  bad(p?.fps===30&&p.selection?.intent==='sift-over-bucket'&&p.actionId==='two_hand_sift'&&s.continuity?.id===p.actionId&&p.performance?.keys?.length>=6);

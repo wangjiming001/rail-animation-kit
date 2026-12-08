@@ -84,7 +84,7 @@ export class World {
 
   private mine?: {world:ReturnType<typeof buildMine>,profile:any};
   constructor(kit: Kit, mine?: any) {
-    if(mine){const world=buildMine(mine.plan,kit as any);this.root.add(world.g);this.mine={world,profile:mine};return;}
+    if(mine){const world=buildMine(mine.plan,kit as any,mine);this.root.add(world.g);this.mine={world,profile:mine};return;}
     const R = this.root;
     this.skyMat = new THREE.ShaderMaterial({
       uniforms: { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() },
@@ -167,7 +167,7 @@ export class World {
       scene.background=new THREE.Color(profile.plan.palette.wall);
       scene.fog=new THREE.Fog(profile.plan.palette.wall,12,52);
       cam.near=.075;cam.far=70;cam.layers.enable(NOINK);
-      return poseMine(world,profile.frameMap[f],profile.plan,cam,f);
+      return poseMine(world,profile.frameMap[f],profile.plan,cam,f,profile);
     }
     const t = f / FPS, s = SHOTS[id - 1], L = LIGHTS[s.light], K = LOOK[s.light], night = s.light === "night";
     const policy=skillFor(id,SH.george);

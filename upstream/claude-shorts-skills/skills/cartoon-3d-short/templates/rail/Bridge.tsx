@@ -198,7 +198,8 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   if (d.focus) fpt.set(...d.focus(f)); else fpt.copy(target);
   fx.lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
   fx.lens.cInf = d.cInf;
-  gradeFor(fx.grade, mine?.grade ?? SHOTS[id - 1].light);
+  gradeFor(fx.grade, mine?.color.grade ?? SHOTS[id - 1].light);
+  if(mine) console.log('RAIL_POST '+JSON.stringify({frame:f,grade:(fx.grade as any)._light,gradeAmount:fx.grade.amount,gradeActive:on.grade}));
   fx.grain.seed = f; // deterministic per frame
   fx.zoom.uniforms.get("strength")!.value = mine ? 0 : zoomBlurAt(f);
   fx.zoom.uniforms.get("warm")!.value = FLASHBACK.includes(id) ? 1 : 0;

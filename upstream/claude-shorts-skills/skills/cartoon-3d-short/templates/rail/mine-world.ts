@@ -59,7 +59,7 @@ export async function mineTextures(p:any,binding:any,actor:any){
  const [cast,panSurface]=await Promise.all([loadCastTextures(p,actor),loadBoundSurface(binding)]);
  return {...cast,panSurface};
 }
-export function buildMine(p:any,tx:Record<string,T.Texture>){
+export function buildMine(p:any,tx:Record<string,T.Texture>,execution:any){
  const g=new T.Group(), c=p.palette, L=p.lights, k=p.setConfig;
  const lit=(col:string)=>new T.MeshLambertMaterial({color:col});
  const ink='#2f2738';
@@ -76,8 +76,11 @@ export function buildMine(p:any,tx:Record<string,T.Texture>){
  }
  const wz=k.wallZ, mine=k.type==='mine';
  let contact:T.Mesh;
+ let liveFloor:T.Mesh|undefined, receiverShell:T.Mesh|undefined;
+ const environment:T.Mesh[]=[];
+ let practical:T.SpotLight|T.PointLight|undefined;
  if(mine){
-  const floor=box(0,-.09,0,13,.17,16,c.floor);
+  const floor=box(0,-.09,0,13,.17,16,execution.color.floor);liveFloor=floor;
   const grit=document.createElement('canvas');grit.width=grit.height=256;
   const ctx=grit.getContext('2d')!;
   let seed=239;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -85,7 +88,7 @@ export function buildMine(p:any,tx:Record<string,T.Texture>){
   for(let i=0;i<23000;i++){const q=rand();ctx.fillStyle=q>.61?'#9d8067':q>.25?'#c1af97':'#dfc7aa';ctx.globalAlpha=.52;ctx.fillRect(rand()*256,rand()*256,1+rand()*2,1+rand()*2);}
   const gritMap=new T.CanvasTexture(grit);gritMap.colorSpace=T.SRGBColorSpace;
   gritMap.wrapS=gritMap.wrapT=T.RepeatWrapping;gritMap.repeat.set(13,16);gritMap.anisotropy=8;
-  (floor.material as T.MeshLambertMaterial).color.set(c.floor);(floor.material as T.MeshLambertMaterial).map=gritMap;
+  (floor.material as T.MeshLambertMaterial).color.set(execution.color.floor);(floor.material as T.MeshLambertMaterial).map=gritMap;
   floor.receiveShadow=true;
   box(0,2.25,wz,11,4.5,.25,'#221824');
   for(let i=0;i<10;i++){
@@ -106,11 +109,12 @@ export function buildMine(p:any,tx:Record<string,T.Texture>){
    const stone=mesh(g,new T.IcosahedronGeometry(.06+.074*u,0),lit(i%3===0?c.support:c.cream),-3.8+7.6*u,.004,-2.45+5.6*vv);
    stone.scale.set(1,.23,1.46);stone.rotation.y=i*.4;
   }
-  flat(g,'context-0',-1.53,.55,-2.35,1.02,1.10);
-  flat(g,'context-1',-2.16,2.40,-2.53,.26,.43);
+  environment.push(flat(g,'context-0',...execution.environment.cratePosition,1.02,1.10));
+  environment.push(flat(g,'context-1',...execution.environment.paperPosition,.26,.43));
+  environment.forEach((mesh,i)=>{mesh.userData.railEnvironment=execution.environment.ids[i];});
   const z=k.receiverZ;
   const barrel=(pts:number[][],mat:T.Material)=>mesh(g,new T.LatheGeometry(pts.map(([r,y])=>new T.Vector2(r,y)),64),mat,0,0,z);
-  barrel([[.49,.02],[.59,.23],[.625,.69],[.595,1.108],[.545,1.108],[.546,.74],[.51,.15],[0,.15]],new T.MeshLambertMaterial({color:k.receiverColors[1],side:T.DoubleSide}));
+  receiverShell=barrel([[.49,.02],[.59,.23],[.625,.69],[.595,1.108],[.545,1.108],[.546,.74],[.51,.15],[0,.15]],new T.MeshLambertMaterial({color:k.receiverColors[1],side:T.DoubleSide}));
   for(let i=0;i<18;i++){
    const a=i*Math.PI/9;
    const stave=box(.606*Math.cos(a),.56,z+.606*Math.sin(a),.032,.96,.20,i%3===0?c.wood:k.receiverColors[i%k.receiverColors.length]);
@@ -226,7 +230,7 @@ export function buildMine(p:any,tx:Record<string,T.Texture>){
  }
  const actor=new T.Group();actor.position.set(0,0,-.57);g.add(actor);
  const fit=k.characterFit;
- if(fit){actor.position.fromArray(fit.position);actor.rotation.y=fit.yaw;actor.scale.setScalar(fit.scale);}
+ if(fit){actor.position.fromArray(execution.space.actorOrigin);actor.rotation.y=fit.yaw;actor.scale.setScalar(fit.scale);}
  actor.updateMatrixWorld(true);
  const pivot=new T.Group(), pose=new T.Group();
  pivot.position.y=.60;pose.position.y=-.60;actor.add(pivot);pivot.add(pose);pivot.rotation.z=fit?.lean??0;
@@ -320,7 +324,7 @@ export function buildMine(p:any,tx:Record<string,T.Texture>){
  const bowlMat=new T.MeshPhongMaterial({map:surfaceTex,color:'#e1e6f1',specular:'#293243',shininess:22,side:T.DoubleSide});
  const bowlSurface=mesh(prop,bowl,bowlMat);
 
- const rim=mesh(prop,new T.TorusGeometry(.554,.017,12,80),lit(dish?'#fff0d8':'#99b3c9'),0,.015,0);rim.rotation.x=Math.PI/2;
+ const rim=mesh(prop,new T.TorusGeometry(.554,.017,12,80),lit(execution.prop.rimColor),0,.015,0);rim.rotation.x=Math.PI/2;
  const grains=Array.from({length:dish?0:39},(_,i)=>mesh(prop,new T.IcosahedronGeometry(.006+(i%4)*.003,0),lit(['#675b54','#303848','#a79770','#292436'][i%4]),0,0,0));
  const nugget=mesh(prop,new T.DodecahedronGeometry(.034,0),new T.MeshPhongMaterial({color:dish?'#17345b':'#FFC63D',shininess:dish?74:45,emissive:dish?'#0e1932':'#B5660C',emissiveIntensity:dish?.08:.34}));nugget.scale.set(1.12,.75,.92);
  const arms=[-1,1].map(()=>mesh(g,new T.BufferGeometry(),lit(ink)));
@@ -332,13 +336,13 @@ export function buildMine(p:any,tx:Record<string,T.Texture>){
   return palm;
  });
  if(mine){
-  const lamp=new T.SpotLight(L.lamp,L.lampIntensity,7,L.angle,.23,2);
+  const lamp=new T.SpotLight(L.lamp,L.lampIntensity,7,L.angle,.23,2);practical=lamp;
   lamp.position.fromArray(L.lampPos);lamp.target.position.fromArray(L.lampTarget);
   g.add(lamp,lamp.target);
  } else {
-  const lamp=new T.PointLight(L.lamp,L.lampIntensity,6,2);lamp.position.fromArray(L.lampPos);g.add(lamp);
+  const lamp=new T.PointLight(L.lamp,L.lampIntensity,6,2);practical=lamp;lamp.position.fromArray(L.lampPos);g.add(lamp);
  }
- const key=new T.DirectionalLight(L.key,L.keyIntensity);key.position.set(2.3,4.8,4.6);g.add(key);
+ const key=new T.DirectionalLight(L.key,execution.lighting.keyIntensity);key.position.set(2.3,4.8,4.6);g.add(key);
  key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=4;key.shadow.camera.bottom=-4;key.shadow.normalBias=.016;key.shadow.bias=-.00014;
  const window=new T.DirectionalLight(L.window,L.windowIntensity);window.position.fromArray(L.windowPos);g.add(window);
  g.add(new T.HemisphereLight(L.sky,L.ground,L.ambient));
@@ -348,9 +352,10 @@ export function buildMine(p:any,tx:Record<string,T.Texture>){
  mesh(inspect,new T.TorusGeometry(.108,.013,10,40),gold,-.043,.157,0);
  const handle=mesh(inspect,new T.CylinderGeometry(.021,.025,.118,12),lit('#634734'),-.020,.041,0);
  handle.rotation.z=.19;
- return {g,actor,pivot,pose,head,headMat,cranial,jacket,neck,prop,grains,nugget,arms,hands,contact,glow,tx,inspect,bowlSurface,capPart,glassRims};
+ return {g,actor,pivot,pose,head,headMat,cranial,jacket,neck,prop,grains,nugget,arms,hands,contact,glow,tx,inspect,bowlSurface,capPart,glassRims,liveFloor,receiverShell,environment,practical,key,rim};
 }
-export function poseMine(w:ReturnType<typeof buildMine>,f:number,p:any,cam:T.PerspectiveCamera,outputFrame:number){
+export function poseMine(w:ReturnType<typeof buildMine>,f:number,p:any,cam:T.PerspectiveCamera,outputFrame:number,execution:any){
+ const u=execution.continuity;
  const e=p.eventFrames, grab=phase(f,e.reach,e.held), body=performanceAt(p.performance,f);
  if(body){w.pivot.position.x=body.weight;w.pivot.rotation.z=body.lean;w.actor.updateMatrixWorld(true);}
  const up=phase(f,e.held,e.rock+4), steady=phase(f,e.settle,e.settle+15);
@@ -360,14 +365,14 @@ export function poseMine(w:ReturnType<typeof buildMine>,f:number,p:any,cam:T.Per
  const px=body?body.slide:(curve(source,p.curves.px)-186)*.009*damp;
  const py=body?0:(383-curve(source,p.curves.py))*.006*damp;
  const tt=body?body.roll/.57:curve(source,p.curves.theta)*Math.PI/180*damp;
- const restPan=phase(f,224,266);
+ const restPan=phase(f,u.restIn,u.restOut);
  w.prop.position.set(px,body?1.252+.142*(w.prop.scale.y-1)+.206*body.lift:1.252+.206*up-.048*steady+py,.67-.40*(body?body.lift:up));
  if(restPan)w.prop.position.lerp(v(0,1.092,p.setConfig.receiverZ),restPan);
  w.prop.rotation.set(.042*up*(1-restPan),.02*up,tt*.57*(1-restPan)); w.prop.updateMatrixWorld(true);
  w.contact.position.x=px;w.contact.position.z=w.prop.position.z; (w.contact.material as T.MeshBasicMaterial).opacity=.56-.36*up;
  const expected=[-1,1].map(i=>v(i*PALM_X,SUPPORT_Y-PALM_H/w.prop.scale.y,PALM_Z)).map(s=>w.prop.localToWorld(s));
  const support=[-1,1].map(i=>v(i*PALM_X,SUPPORT_Y,PALM_Z)).map(s=>w.prop.localToWorld(s));
- const release=phase(f,266,283),inspectLift=phase(f,283,306);
+ const release=phase(f,u.restOut,u.releaseOut),inspectLift=phase(f,u.releaseOut,u.inspectOut);
  const toolBase=v(.57,1.11,.61);
  const pick=toolBase.clone().lerp(v(.26,1.54,.37),inspectLift);
  w.inspect.position.copy(pick);w.inspect.rotation.set(-.35*inspectLift,-.26,.28);
@@ -405,7 +410,8 @@ export function poseMine(w:ReturnType<typeof buildMine>,f:number,p:any,cam:T.Per
  const move=p.cameraPush&&d.view==='hands'?phase(f,p.cameraPush.in,p.cameraPush.out):0;
  if(move){cam.position.lerp(v().fromArray(p.cameraPush.position),move);target.lerp(v().fromArray(p.cameraPush.target),move);}
  if(!p.cameraPush)cam.position.z-=.14*push;
- cam.lookAt(target);cam.fov=preset.fov+((p.cameraPush?.fov??preset.fov)-preset.fov)*move;cam.updateProjectionMatrix();}
+ cam.lookAt(target);const fov=d.view==="setup"?execution.story.setupFov:preset.fov;
+ cam.fov=fov+((p.cameraPush?.fov??fov)-fov)*move;cam.updateProjectionMatrix();}
  if(['top-hat.v1','miner-sifting.v1'].includes(p.setConfig.characterFit?.solid)){
   const depth=(m:T.Mesh|undefined)=>{if(!m)return 0;m.geometry.computeBoundingBox();return m.geometry.boundingBox!.getSize(v()).z;};
   const headDepth=depth(w.cranial), bodyDepth=depth(w.jacket);
@@ -436,9 +442,20 @@ export function poseMine(w:ReturnType<typeof buildMine>,f:number,p:any,cam:T.Per
     glasses:w.glassRims.filter(x=>x.visible&&x.parent===w.head).length,hands:handCount,
  }:{id:p.actorId,rig,visibility:'hands-only',head:w.actor.visible,hands:handCount};
  const assetUse={...panUses,character:actualCharacter};
+ const matColor=(m:T.Mesh|undefined)=>m?'#'+(m.material as T.MeshLambertMaterial).color.getHexString():null;
+ const supports=w.receiverShell, bounds=supports?new T.Box3().setFromObject(supports):null;
+ const executed={
+  story:{camera:cam.position.toArray(),fov:cam.fov},
+  prop:{rimColor:matColor(w.rim),rimVisible:w.rim.visible&&w.prop.visible},
+  space:{actorOrigin:w.actor.position.toArray(),receiverDepth:bounds?bounds.max.z-bounds.min.z:0,receiverAttached:supports?.parent===w.g},
+  environment:w.environment.map((m,i)=>({id:m.userData.railEnvironment,world:m.getWorldPosition(v()).toArray(),active:m.visible&&m.parent===w.g&&(m.material as T.MeshLambertMaterial).map===w.tx['context-'+i]})),
+  lighting:{key:w.key.intensity,lamp:w.practical?.intensity,keyAttached:w.key.parent===w.g},
+  color:{floor:matColor(w.liveFloor)},
+  continuity:{restSupported:!!supports&&w.prop.position.y<=1.0920001&&Math.abs(w.prop.position.z-supports.position.z)<.0001},
+ };
 
 
- console.log('RAIL_NATIVE '+JSON.stringify({frame:outputFrame,group:'mine-sift',assetUse,view:d.view,sourceFrame:f,lead:povTrace,grip,restPan,inspection:inspectLift,handGaps:w.hands.map((h,i)=>h.localToWorld(v(0,PALM_H,0)).distanceTo(support[i])),headClearance,pan:w.prop.position.toArray(),expression:idx,particle:w.nugget.visible,applied:{story:p.appliedShotSkill.id,prop:p.propId,space:p.set,environment:p.surroundIds,lighting:p.lightingId,color:p.paletteId,continuity:p.actionId}}));
+ console.log('RAIL_NATIVE '+JSON.stringify({frame:outputFrame,group:'mine-sift',assetUse,executed,view:d.view,sourceFrame:f,lead:povTrace,grip,restPan,inspection:inspectLift,handGaps:w.hands.map((h,i)=>h.localToWorld(v(0,PALM_H,0)).distanceTo(support[i])),headClearance,pan:w.prop.position.toArray(),expression:idx,particle:w.nugget.visible,applied:{story:p.appliedShotSkill.id,prop:p.propId,space:p.set,environment:p.surroundIds,lighting:p.lightingId,color:p.paletteId,continuity:p.actionId}}));
  return povTrace?v().fromArray(povTrace.target):v().fromArray(p.cameras[d.view].t);
 
 }
