@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 import fs from 'node:fs';
 import path from 'node:path';
 import {validateRailSkills} from '../rail/rail-skills.mjs';
@@ -6,6 +7,12 @@ export const railSkills = () => {
  if(!p){if(process.env.RAIL_REQUIRE_SKILLS==='1')throw Error('先生成七项计划；不回退旧渲染');return {};}
  const railSkills=validateRailSkills(JSON.parse(fs.readFileSync(p,'utf8')));
  if(railSkills.shot==='mine-sift'){
+  const actor=railSkills.assets.character;
+  for(const x of [actor.clothing,...actor.expressions]){
+   const filename=path.resolve('public',x.file);
+   if(!fs.existsSync(filename)||createHash('sha256').update(fs.readFileSync(filename)).digest('hex')!==x.sha256)
+    throw Error('摇盘矿工文件与入库记录不符，禁止换人：'+x.file);
+  }
    for(const part of railSkills.assets.panSurface.parts){
      const item=path.resolve('public',part.file);
      if(!fs.existsSync(item))throw Error('Rail 素材文件缺失 '+part.id+'，禁止换成临时图');

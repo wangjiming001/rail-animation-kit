@@ -1,3 +1,4 @@
+import {verifyMinerFrames} from "../rail/mine-character.mjs";
 import {verifyAssetFrames} from "../rail/asset-policy.mjs";
 import {railSkills,railWebpack} from "./rail-skills-input.mjs";
 // Draft render for notes (540x960 by default): the same browser + GL as the gate and the final (Chrome, ANGLE), so the
@@ -39,8 +40,11 @@ await renderMedia({ composition, serveUrl, inputProps: generated, codec: "h264",
 console.log([...fx].join("\n"));
 if(generated.railSkills){
   if(!railFrames.size)throw Error('片段没有实际进入已接技能的原 Rail 镜头，禁止交付');
-  if(generated.railSkills.shot==='mine-sift')verifyAssetFrames(generated.railSkills.assets.panSurface,
-    [...railFrames.values()].sort((a,b)=>a.frame-b.frame),range?.[0]??0,range?.[1]??composition.durationInFrames-1);
+  if(generated.railSkills.shot==='mine-sift'){
+    const seen=[...railFrames.values()].sort((a,b)=>a.frame-b.frame),first=range?.[0]??0,last=range?.[1]??composition.durationInFrames-1;
+    verifyAssetFrames(generated.railSkills.assets.panSurface,seen,first,last);
+    verifyMinerFrames(generated.railSkills.assets.character,seen,first,last);
+  }
   fs.writeFileSync(out.replace(/\.mp4$/, "_rail-native-trace.json"),JSON.stringify([...railFrames.values()].sort((a,b)=>a.frame-b.frame),null,2));
 }
 const ss = range ? (range[0] / composition.fps).toFixed(4) : "0"; // a range clip takes its own slice of the mix

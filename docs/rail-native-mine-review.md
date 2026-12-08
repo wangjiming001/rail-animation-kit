@@ -8,7 +8,8 @@ Prepare original Rail word-timing fixture as required by the unmodified native s
 
 ```sh
 node scripts/rail-mine-asset-inventory.mjs <道具资产库> <inventory.json>
-node scripts/rail-native-mine-plan.mjs <reviewed-mine-plan.json> <rail-profile.json> <inventory.json>
+node scripts/rail-stage-mine-character.mjs <prepared-mine-character-dir> <人物资产库> <character-binding.json>
+node scripts/rail-native-mine-plan.mjs <reviewed-mine-plan.json> <rail-profile.json> <inventory.json> <character-binding.json>
 BRIDGE_ENTRY=native-mine-entry.tsx RAIL_REQUIRE_SKILLS=1 RAIL_SKILL_PLAN=<rail-profile.json> \
  node upstream/claude-shorts-skills/skills/cartoon-3d-short/templates/scripts/render_draft.mjs \
  NativeRailMine out/mine.mp4 <approved-mix-or-silent-fixture.wav> --scale .3
@@ -29,3 +30,9 @@ The mine profile resolves the pan interior before rendering: compatible complete
 The renderer maps the selected **bowl / wear / recess** layers onto its native 3D pan. It does not flatten the SVG's baked-in contents onto the model; moving particles stay separate. Output is withheld unless the observed mapping matches the decision for the rendered range. The test is not a visual quality verdict. Other roles/scenes still need adapters; the original default and final gate are unchanged.
 
 Inventory schema: `library`, `assemblies`, `drawings` are lists. Candidate entries declare an ID, family, supported views/actions, relative SVG file and actual top-level layer IDs. Assembly entries declare compatible views/actions and ordered existing part IDs; pan layers are registered to the same 314:228 view box. Redrawn entries are finished files, not permission to auto-create an unknown shape. Test the priority and rejection paths with `node --test scripts/rail-asset-policy.test.mjs`.
+
+
+## Character binding, version 2
+The sifting character is registered separately from the yellow-cap worker at 8 seconds. The existing recolored outfit keeps the registered outfit geometry; the earlier library-derived expression sequence is reused as separate animation textures. The new rounded cheek form, cap with badge, and two curved spectacle rims attach to the same 3D head; they do not create another face card. A recording or original frame is not used as a texture.
+
+The native draft entry verifies the actual file digests. Each full-character frame must report the actual clothing and expression maps on the meshes and the visible head, hat, and two rims. The eye-line POV is allowed to show only the two existing hands. Any other missing recorded part or a mismatched file blocks the draft instead of swapping the character. This is scoped to the current mine profile, not a generic cast system or final acceptance.

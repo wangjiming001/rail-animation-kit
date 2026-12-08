@@ -226,7 +226,7 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number }> = ({ id, kit, 
 const MineBridge:React.FC = () => {
  const mine=mineProfile()!;
  const [tx,set]=useState<any>(null),[h]=useState(()=>delayRender("native mine assets"));
- useEffect(()=>{mineTextures(mine.plan,mine.assets.panSurface).then(x=>{set(x);continueRender(h);}).catch(e=>{console.error(e);continueRender(h);set({failure:String(e)})});},[h]);
+ useEffect(()=>{mineTextures(mine.plan,mine.assets.panSurface,mine.assets.character).then(x=>{set(x);continueRender(h);}).catch(e=>{console.error(e);continueRender(h);set({failure:String(e)})});},[h]);
  if(tx?.failure)throw Error(tx.failure);
  return tx?<ShotView id={1} kit={tx} alpha={1}/>:null;
 };

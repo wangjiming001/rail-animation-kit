@@ -1,3 +1,4 @@
+import {minerIdentity,validateMinerBinding} from "./mine-character.mjs";
 import {staticFile} from "remotion";
 import {runPov} from './mine-skills/pov.mjs';
 import {performanceAt} from './mine-skills/performance.mjs';
@@ -10,13 +11,25 @@ const phase=(f:number,a:number,b:number)=>ease((f-a)/(b-a));
 function curve(f:number,k:number[][]){for(let i=1;i<k.length;i++){if(f<=k[i][0]){const [a,y]=k[i-1], [b,z]=k[i]; return y+(z-y)*clamp((f-a)/(b-a))}}return k.at(-1)![1];}
 const PALM_X=.505,PALM_Z=.07,PALM_H=.037;
 const SUPPORT_Y=curve(Math.hypot(PALM_X,PALM_Z),PAN_OUTER);
-function loadCastTextures(p:any){return Promise.all(['body',...Array.from({length:13},(_,i)=>'head-'+i),...p.surroundIds.map((_:any,i:number)=>'context-'+i)].map(async n=>{let url=staticFile('native-mine/'+n+'.svg');
- if(['top-hat.v1','miner-sifting.v1'].includes(p.setConfig.characterFit?.solid)&&n.startsWith('head-')){
-  const d=new DOMParser().parseFromString(await (await fetch(url)).text(),'image/svg+xml');
-  for(const layer of ['face','headwear-or-hair'])d.getElementById(layer)?.remove();
-  url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(d));
- }
- const t=await new T.TextureLoader().loadAsync(url);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return [n,t] as const})).then(v=>Object.fromEntries(v));}
+async function loadCastTextures(p:any,actor:any){
+ validateMinerBinding(actor);
+ const entries=[{key:'body',...actor.clothing},
+  ...actor.expressions.map((x:any)=>({key:'head-'+x.index,...x})),
+  ...p.surroundIds.map((_:any,i:number)=>({key:'context-'+i,file:'native-mine/context-'+i+'.svg'}))];
+ return Object.fromEntries(await Promise.all(entries.map(async ({key,file,sha256}:any)=>{
+  let url=staticFile(file);
+  if(key.startsWith('head-')){
+   const response=await fetch(url);if(!response.ok)throw Error('表情素材未加载：'+file);
+   const d=new DOMParser().parseFromString(await response.text(),'image/svg+xml');
+   if(!d.getElementById('expression'))throw Error('表情层缺失：'+file);
+   for(const layer of ['face','headwear-or-hair'])d.getElementById(layer)?.remove();
+   url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(d));
+  }
+  const t=await new T.TextureLoader().loadAsync(url);
+  t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.userData.railCharacterFile=sha256;
+  return [key,t] as const;
+ })));
+}
 async function loadBoundSurface(binding:any){
  const canvas=document.createElement('canvas');
  canvas.width=628;canvas.height=456;
@@ -42,8 +55,8 @@ async function loadBoundSurface(binding:any){
  texture.userData.railBinding=binding;
  return texture;
 }
-export async function mineTextures(p:any,binding:any){
- const [cast,panSurface]=await Promise.all([loadCastTextures(p),loadBoundSurface(binding)]);
+export async function mineTextures(p:any,binding:any,actor:any){
+ const [cast,panSurface]=await Promise.all([loadCastTextures(p,actor),loadBoundSurface(binding)]);
  return {...cast,panSurface};
 }
 export function buildMine(p:any,tx:Record<string,T.Texture>){
@@ -220,6 +233,7 @@ export function buildMine(p:any,tx:Record<string,T.Texture>){
  const head=new T.Group();pose.add(head);
  let headMat:T.MeshLambertMaterial;
  let cranial:T.Mesh|undefined, jacket:T.Mesh|undefined, neck:T.Mesh|undefined;
+ let capPart:T.Object3D|undefined;const glassRims:T.Mesh[]=[];
  const miner=fit?.solid==='miner-sifting.v1';
  if(fit?.solid==='top-hat.v1'||miner){
   // Draw only the expression on a closed, shaded head. No face or hat card remains.
@@ -227,6 +241,13 @@ export function buildMine(p:any,tx:Record<string,T.Texture>){
    const geo=new T.SphereGeometry(1,56,36);
    geo.scale(rx,ry,rz);
    const xyz=geo.attributes.position, uv=geo.attributes.uv;
+   if (miner&&parent===head&&texture){
+    for(let i=0;i<xyz.count;i++){
+     const h=xyz.getY(i)/ry;
+     if(h<0)xyz.setX(i,xyz.getX(i)*(1+.23*h));
+    }
+    geo.computeVertexNormals();
+   }
    for(let i=0;i<uv.count;i++)uv.setXY(i,.5+(x+xyz.getX(i))/1.71,.5+(y+xyz.getY(i)-1.437)/2.88);
    uv.needsUpdate=true;
    const mat=new T.MeshLambertMaterial({color:base,map:texture??null});
@@ -241,21 +262,32 @@ export function buildMine(p:any,tx:Record<string,T.Texture>){
   }
   jacket=round(pose,0,1.13,-.04,miner?.382:.438,miner?.459:.528,.235,miner?'#704261':'#80313A',tx.body);
   neck=mesh(pose,new T.CylinderGeometry(.139,.156,.265,20),lit('#F5EEE6'),0,1.56,-.04);
-  cranial=round(head,0,2.021,-.026,.491,.467,.301,'#F5EEE6',tx['head-0']);
+  cranial=round(head,0,2.021,-.026,.491,.467,.301,miner?minerIdentity.head.skin:'#F5EEE6',tx['head-0']);
   headMat=cranial.material as T.MeshLambertMaterial;
-  if(miner){headMat.emissive.set('#d9dcf7');headMat.emissiveIntensity=.11;}
+  if(miner){headMat.emissive.set('#d9dcf7');headMat.emissiveIntensity=.18;}
   for(const side of [-1,1])round(head,.463*side,1.994,-.054,.066,.108,.081,'#EEE4D7');
   const hmat=new T.MeshLambertMaterial({color:'#D9D0BF'}), hatInk=lit('#31282a');
   function hat(y:number,w:number,d:number,h:number,mat:T.Material){
    const o=mesh(head,new T.CylinderGeometry(.96,1,h,50),mat,0,y,-.059);o.scale.set(w,1,d);return o;
   }
   if(miner){
-   const cap=round(head,-.032,2.337,-.072,.472,.191,.298,'#262633');
-   cap.rotation.z=.12;
-   const brim=hat(2.260,.572,.344,.044,lit('#211f28'));brim.rotation.z=.105;
-   // Visible circular light fitting marks the exact character from this sequence.
-   const buckle=mesh(head,new T.CylinderGeometry(.076,.076,.036,28),lit('#e2ddcf'),.344,2.308,.117);
-   buckle.rotation.x=Math.PI/2;buckle.rotation.y=.34;
+   const {hat:style,glasses}=minerIdentity;
+   const cap=round(head,-.030,2.333,-.080,.467,.201,.301,style.crown);
+   cap.rotation.z=.145;capPart=cap;
+   const brim=hat(2.253,.568,.356,.044,lit(style.brim));brim.rotation.z=.125;
+   const shell=mesh(head,new T.CylinderGeometry(.079,.079,.047,30),lit('#80767c'),.356,2.29,.157);
+   shell.rotation.x=Math.PI/2;shell.rotation.y=.25;
+   const badge=mesh(head,new T.CylinderGeometry(.060,.060,.013,24),lit(style.badge),.356,2.29,.183);
+   badge.rotation.copy(shell.rotation);
+   const wire=lit(glasses.frame);
+   for(const side of [-1,1]){
+    const ring=mesh(head,new T.TorusGeometry(glasses.radius,glasses.tube,10,44),wire,side*glasses.eyeX,glasses.y,glasses.z);
+    ring.scale.set(1,.92,1);
+    ring.rotation.y=side*.11;glassRims.push(ring);
+   }
+   const bridge=new T.CatmullRomCurve3([v(-.074,glasses.y+.020,glasses.z),v(0,glasses.y+.056,glasses.z+.006),v(.074,glasses.y+.020,glasses.z)]);
+   mesh(head,new T.TubeGeometry(bridge,10,.012,8,false),wire);
+   head.userData.railCharacterRig=minerIdentity.rig;
   }else{
    hat(2.553,.374,.276,.432,hmat);
    hat(2.373,.377,.281,.090,hatInk);
@@ -316,7 +348,7 @@ export function buildMine(p:any,tx:Record<string,T.Texture>){
  mesh(inspect,new T.TorusGeometry(.108,.013,10,40),gold,-.043,.157,0);
  const handle=mesh(inspect,new T.CylinderGeometry(.021,.025,.118,12),lit('#634734'),-.020,.041,0);
  handle.rotation.z=.19;
- return {g,actor,pivot,pose,head,headMat,cranial,jacket,neck,prop,grains,nugget,arms,hands,contact,glow,tx,inspect,bowlSurface};
+ return {g,actor,pivot,pose,head,headMat,cranial,jacket,neck,prop,grains,nugget,arms,hands,contact,glow,tx,inspect,bowlSurface,capPart,glassRims};
 }
 export function poseMine(w:ReturnType<typeof buildMine>,f:number,p:any,cam:T.PerspectiveCamera,outputFrame:number){
  const e=p.eventFrames, grab=phase(f,e.reach,e.held), body=performanceAt(p.performance,f);
@@ -391,7 +423,20 @@ export function poseMine(w:ReturnType<typeof buildMine>,f:number,p:any,cam:T.Per
  const headClearance=headPropClearance(w.head,w.prop);
  const usedMap=(w.bowlSurface.material as T.MeshPhongMaterial).map;
  const visible=w.bowlSurface.visible&&w.prop.visible&&w.g.visible;
- const assetUse=visible&&usedMap===w.tx.panSurface ? {panSurface:usedMap.userData.railBinding} : {};
+ const panUses=visible&&usedMap===w.tx.panSurface ? {panSurface:usedMap.userData.railBinding} : {};
+ const handCount=w.hands.filter(x=>x.visible&&x.parent?.visible).length;
+ const rig=w.head.userData.railCharacterRig;
+ const costume=(w.jacket?.material as T.MeshLambertMaterial | undefined)?.map;
+ const actualCharacter=w.actor.visible?{
+    id:p.actorId,rig,visibility:'full',
+    clothing:w.jacket?.visible&&costume===w.tx.body?costume?.userData.railCharacterFile:null,
+    expression:w.cranial?.visible?w.headMat.map?.userData.railCharacterFile:null,
+    head:w.head.visible&&!!w.cranial?.visible,
+    hat:!!w.capPart?.visible,
+    glasses:w.glassRims.filter(x=>x.visible&&x.parent===w.head).length,hands:handCount,
+ }:{id:p.actorId,rig,visibility:'hands-only',head:w.actor.visible,hands:handCount};
+ const assetUse={...panUses,character:actualCharacter};
+
 
  console.log('RAIL_NATIVE '+JSON.stringify({frame:outputFrame,group:'mine-sift',assetUse,view:d.view,sourceFrame:f,lead:povTrace,grip,restPan,inspection:inspectLift,handGaps:w.hands.map((h,i)=>h.localToWorld(v(0,PALM_H,0)).distanceTo(support[i])),headClearance,pan:w.prop.position.toArray(),expression:idx,particle:w.nugget.visible,applied:{story:p.appliedShotSkill.id,prop:p.propId,space:p.set,environment:p.surroundIds,lighting:p.lightingId,color:p.paletteId,continuity:p.actionId}}));
  return povTrace?v().fromArray(povTrace.target):v().fromArray(p.cameras[d.view].t);
