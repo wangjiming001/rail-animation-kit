@@ -1,0 +1,21 @@
+# Native Rail mineral-pan regression (local profile, not production acceptance)
+
+Reference: Ricks Clips TRUkQ1wbV2E, 27.49–31.75. The actor, pan and receiver are established before the cut; at about 28.89 the point of view follows the actor's sight line to the moving pan. The rim, hands and receiver initially identify it. About 29.88–30.13 the same camera moves into the evidence; after 31.02 the actor begins a different operation. No image or sound from the reference is used in the new render.
+
+The native Rail workshop-only compiler rejected this scene. The first repair is a deliberately scoped `mine-sift` profile. Use the existing BRIDGE and draft scripts, their ink/DOF/tone/grade, and the native World's update API. The mine world adapter reuses already-authored local scene modules, pan, acting and head rig; it is not arbitrary text-to-scene generation. It uses a single stage clock through both cuts. A new camera uses the previous learned gaze capability, not a second general-purpose production renderer. Timing was aligned manually to the source-action beats. Added locally colored floor texture and a practical light marker; removed inappropriate crossbars from the receiving bucket.
+
+Prepare original Rail word-timing fixture as required by the unmodified native story import, previously locally generated only for the engine test. Local dependencies, adapted SVGs in public/native-mine and the previous resolved performance plan are required. Those private working copies are not dependencies shipped to main. The .3 draft output is deliberately silent and not the production default.
+
+```sh
+node scripts/rail-native-mine-plan.mjs <reviewed-mine-plan.json> <rail-profile.json>
+BRIDGE_ENTRY=native-mine-entry.tsx RAIL_REQUIRE_SKILLS=1 RAIL_SKILL_PLAN=<rail-profile.json> \
+ node upstream/claude-shorts-skills/skills/cartoon-3d-short/templates/scripts/render_draft.mjs \
+ NativeRailMine out/mine.mp4 <approved-mix-or-silent-fixture.wav> --scale .3
+node scripts/rail-native-mine-check.mjs out/mine.mp4 out/mine_rail-native-trace.json <rail-profile.json>
+```
+
+On a fresh clone, copy the authorized working assets into `public/native-mine/` before attempting this scope. The renderer fails on missing textures and does not swap in the workshop. This branch contains no video, narration, reference screenshots, or copied working assets. No default entry or final render gate was relaxed.
+
+## Observed outcome
+
+The original draft renderer wrote and decoded 128 frames at 30 fps, with cuts at F42 and F106 and a single continuous close-up change at F72–81. Retained continuous grip and pan state at both cuts. The workshop profile still produced its previously supported frame. Visually, the mine variant improves the pan material and progresses to the magnifier; it still lacks the original's grounded lighting, visible off-pan depth, and clearly localised concentration of fine gold sediment. This is an engineering test, not visual approval or a claim of general new-story generation.

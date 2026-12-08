@@ -1,6 +1,7 @@
 // The whole short as one three.js scene: sky (day / golden / night), sun or moon, clouds, the sets (larkport.ts) and the
 // cast. update(id, f, camera) poses everything for shot `id` at frame f (a pure function of id + f).
 import * as THREE from "three";
+import {buildMine,poseMine} from "./mine-world";
 import {skillFor} from "./rail-skill-input";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { staticFile, getInputProps } from "remotion";
@@ -81,7 +82,9 @@ export class World {
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
 
 
-  constructor(kit: Kit) {
+  private mine?: {world:ReturnType<typeof buildMine>,profile:any};
+  constructor(kit: Kit, mine?: any) {
+    if(mine){const world=buildMine(mine.plan,kit as any);this.root.add(world.g);this.mine={world,profile:mine};return;}
     const R = this.root;
     this.skyMat = new THREE.ShaderMaterial({
       uniforms: { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() },
@@ -159,6 +162,13 @@ export class World {
   private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
 
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
+    if(this.mine){
+      const {world,profile}=this.mine;
+      scene.background=new THREE.Color(profile.plan.palette.wall);
+      scene.fog=new THREE.Fog(profile.plan.palette.wall,12,52);
+      cam.near=.075;cam.far=70;cam.layers.enable(NOINK);
+      return poseMine(world,profile.frameMap[f],profile.plan,cam,f);
+    }
     const t = f / FPS, s = SHOTS[id - 1], L = LIGHTS[s.light], K = LOOK[s.light], night = s.light === "night";
     const policy=skillFor(id,SH.george);
     const c = camAt(id, f);

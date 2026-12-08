@@ -14,6 +14,8 @@ import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
 import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import { World, loadKit } from "./world";
+import {mineTextures} from "./mine-world";
+import {mineProfile} from "./rail-skill-input";
 import { InkPass, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
@@ -158,14 +160,15 @@ const useKit = () => {
 const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   const f = useCurrentFrame();
   const { camera, scene } = useThree();
-  const world = useMemo(() => new World(kit), [kit]);
+  const mine=mineProfile();
+  const world = useMemo(() => new World(kit,mine), [kit]);
   const target = useMemo(() => new THREE.Vector3(), []);
   const on = useMemo(toggles, []);
   const fx = useMemo(() => {
     const lens = new LensBlur({ maxCoC: 24, nearScale: 1.2 });
     fxLog("lens", lens.main);
     return {
-      ink: fxLog("ink", new InkPass(scene, camera as THREE.PerspectiveCamera)),
+      ink: fxLog("ink", new InkPass(scene, camera as THREE.PerspectiveCamera, mine ? {widthNear:2.6,widthFar:1.35,strength:.58,creaseScale:.43,color:"#2d2429"} : {})),
       lens,
       bloom: fxLog("bloom", makeBloom()),
       tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
@@ -190,14 +193,14 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   target.copy(world.update(id, f, cam, scene));
   noInkFallback(world.root);
   // thin-lens focus: distance along the view axis to the shot's focus point (default: the camera's look target)
-  const d = dofAt(f);
+  const d = mine ? {cInf:2.7,focus:undefined} : dofAt(f);
   cam.getWorldDirection(fwd);
   if (d.focus) fpt.set(...d.focus(f)); else fpt.copy(target);
   fx.lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
   fx.lens.cInf = d.cInf;
-  gradeFor(fx.grade, SHOTS[id - 1].light);
+  gradeFor(fx.grade, mine?.grade ?? SHOTS[id - 1].light);
   fx.grain.seed = f; // deterministic per frame
-  fx.zoom.uniforms.get("strength")!.value = zoomBlurAt(f);
+  fx.zoom.uniforms.get("strength")!.value = mine ? 0 : zoomBlurAt(f);
   fx.zoom.uniforms.get("warm")!.value = FLASHBACK.includes(id) ? 1 : 0;
   fx.zoom.uniforms.get("gold")!.value = id >= GOLD_FROM ? 1 : 0;
   fx.zoom.uniforms.get("dim")!.value = 0;
@@ -210,7 +213,7 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
 };
 
 /** test stills only: inputProps `{ post: { dpr: 0.5 } }` forces the WebGL buffer size (R3F clamps dpr to >= 1 by default) */
-const dprOverride = () => (getInputProps() as { post?: { dpr?: number } }).post?.dpr;
+const dprOverride = () => (getInputProps() as { post?: { dpr?: number } }).post?.dpr ?? (mineProfile() ? .375 : undefined);
 const ShotView: React.FC<{ id: number; kit: Kit; alpha: number }> = ({ id, kit, alpha }) => (
   <AbsoluteFill style={{ opacity: alpha }}>
     <ThreeCanvas width={1080} height={1920} {...(dprOverride() ? { dpr: dprOverride() } : {})} shadows="soft" gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
@@ -220,7 +223,15 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number }> = ({ id, kit, 
   </AbsoluteFill>
 );
 
-export const BridgeShort: React.FC = () => {
+const MineBridge:React.FC = () => {
+ const mine=mineProfile()!;
+ const [tx,set]=useState<any>(null),[h]=useState(()=>delayRender("native mine assets"));
+ useEffect(()=>{mineTextures(mine.plan).then(x=>{set(x);continueRender(h);}).catch(e=>{console.error(e);continueRender(h);set({failure:String(e)})});},[h]);
+ if(tx?.failure)throw Error(tx.failure);
+ return tx?<ShotView id={1} kit={tx} alpha={1}/>:null;
+};
+export const BridgeShort: React.FC = () => mineProfile() ? <MineBridge/> : <OriginalBridge/>;
+const OriginalBridge: React.FC = () => {
   const f = useCurrentFrame();
   const kit = useKit();
   if (!kit) return null;
