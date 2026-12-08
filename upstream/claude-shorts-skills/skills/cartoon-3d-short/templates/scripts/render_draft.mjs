@@ -1,3 +1,4 @@
+import {verifyAssetFrames} from "../rail/asset-policy.mjs";
 import {railSkills,railWebpack} from "./rail-skills-input.mjs";
 // Draft render for notes (540x960 by default): the same browser + GL as the gate and the final (Chrome, ANGLE), so the
 // ink / lens / grade show up, then the mix is muxed in. Not a final: no FX gate, crf 20.
@@ -7,9 +8,10 @@ import path from "node:path";
 import { execSync } from "node:child_process";
 const TMP = process.env.REMOTION_TMP || (await import("node:os")).tmpdir();
 fs.mkdirSync(TMP, { recursive: true }); process.env.TEMP = process.env.TMP = TMP;
+const generated=railSkills();
 const { bundle } = await import("@remotion/bundler");
 const { renderMedia, selectComposition } = await import("@remotion/renderer");
-const generated=railSkills();
+
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const [comp, out, mix] = args;
@@ -37,6 +39,8 @@ await renderMedia({ composition, serveUrl, inputProps: generated, codec: "h264",
 console.log([...fx].join("\n"));
 if(generated.railSkills){
   if(!railFrames.size)throw Error('片段没有实际进入已接技能的原 Rail 镜头，禁止交付');
+  if(generated.railSkills.shot==='mine-sift')verifyAssetFrames(generated.railSkills.assets.panSurface,
+    [...railFrames.values()].sort((a,b)=>a.frame-b.frame),range?.[0]??0,range?.[1]??composition.durationInFrames-1);
   fs.writeFileSync(out.replace(/\.mp4$/, "_rail-native-trace.json"),JSON.stringify([...railFrames.values()].sort((a,b)=>a.frame-b.frame),null,2));
 }
 const ss = range ? (range[0] / composition.fps).toFixed(4) : "0"; // a range clip takes its own slice of the mix

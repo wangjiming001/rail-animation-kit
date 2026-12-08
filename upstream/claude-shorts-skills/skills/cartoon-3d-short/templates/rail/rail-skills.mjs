@@ -1,3 +1,4 @@
+import {minePanSurface,resolveAsset,sameAsset} from "./asset-policy.mjs";
 /** The original Rail world and cut timeline are still the executors. This registry only binds supported native assets. */
 const profile = 'r.workshop.hose-cause.v1';
 export const seven = ['story','prop','space','environment','lighting','color','continuity'];
@@ -32,11 +33,11 @@ const mapFrames=()=>Array.from({length:128},(_,f)=>{
  return a+(b-a)*(f-x)/(y-x);
 });
 function compileMine(brief){
- const p=brief.plan;
+ const p=brief.plan, inventory=brief.inventory;
  return {schema:1,id:'r.mine.sift-native.v1',shot:'mine-sift',narration:brief.narration,grade:'day',
   story:{decision:p?.appliedShotSkill?.id},prop:{id:p?.propId},space:{id:p?.set,actor:p?.actorId},
   environment:{ids:p?.surroundIds},lighting:{id:p?.lightingId},color:{id:p?.paletteId},
-  continuity:{id:p?.actionId},frameMap:mapFrames(),plan:p};
+  continuity:{id:p?.actionId},frameMap:mapFrames(),plan:p,inventory,assets:{panSurface:resolveAsset(minePanSurface,inventory)}};
 }
 function validateMine(s){
  const p=s.plan, bad=x=>{if(!x)throw Error('矿洞七项配置没有完整绑定，禁止替换成默认镜头');};
@@ -48,6 +49,7 @@ function validateMine(s){
  bad(Array.isArray(p.surroundIds)&&p.surroundIds.length===2&&JSON.stringify(p.surroundIds)===JSON.stringify(s.environment?.ids)&&p.setConfig.wallLantern);
  bad(s.lighting?.id===p.lightingId&&p.selection.lighting===p.lightingId&&p.lights?.lampPos?.length===3&&p.lights?.lampIntensity>0);
  bad(s.color?.id===p.paletteId&&p.selection.palette===p.paletteId&&/^#[a-f0-9]{6}$/i.test(p.palette?.floor));
+ bad(sameAsset(s.assets?.panSurface,resolveAsset(minePanSurface,s.inventory)));
  bad(JSON.stringify(s.frameMap)===JSON.stringify(mapFrames()));
  return s;
 }

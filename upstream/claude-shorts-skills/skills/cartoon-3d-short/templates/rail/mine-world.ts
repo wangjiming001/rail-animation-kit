@@ -10,14 +10,42 @@ const phase=(f:number,a:number,b:number)=>ease((f-a)/(b-a));
 function curve(f:number,k:number[][]){for(let i=1;i<k.length;i++){if(f<=k[i][0]){const [a,y]=k[i-1], [b,z]=k[i]; return y+(z-y)*clamp((f-a)/(b-a))}}return k.at(-1)![1];}
 const PALM_X=.505,PALM_Z=.07,PALM_H=.037;
 const SUPPORT_Y=curve(Math.hypot(PALM_X,PALM_Z),PAN_OUTER);
-let promise:Promise<Record<string,T.Texture>>|undefined;
-export const mineTextures=(p:any)=>promise??=Promise.all(['body','hero',...Array.from({length:13},(_,i)=>'head-'+i),...p.surroundIds.map((_:any,i:number)=>'context-'+i)].map(async n=>{let url=staticFile('native-mine/'+n+'.svg');
+function loadCastTextures(p:any){return Promise.all(['body',...Array.from({length:13},(_,i)=>'head-'+i),...p.surroundIds.map((_:any,i:number)=>'context-'+i)].map(async n=>{let url=staticFile('native-mine/'+n+'.svg');
  if(['top-hat.v1','miner-sifting.v1'].includes(p.setConfig.characterFit?.solid)&&n.startsWith('head-')){
   const d=new DOMParser().parseFromString(await (await fetch(url)).text(),'image/svg+xml');
   for(const layer of ['face','headwear-or-hair'])d.getElementById(layer)?.remove();
   url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(d));
  }
- const t=await new T.TextureLoader().loadAsync(url);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return [n,t] as const})).then(v=>Object.fromEntries(v));
+ const t=await new T.TextureLoader().loadAsync(url);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return [n,t] as const})).then(v=>Object.fromEntries(v));}
+async function loadBoundSurface(binding:any){
+ const canvas=document.createElement('canvas');
+ canvas.width=628;canvas.height=456;
+ const ctx=canvas.getContext('2d')!;
+ for(const part of binding.parts){
+  const response=await fetch(staticFile(part.file));
+  if(!response.ok)throw Error('无法读到计划的素材：'+part.id);
+  const doc=new DOMParser().parseFromString(await response.text(),'image/svg+xml');
+  const svg=doc.documentElement;
+  if(svg.localName!=='svg')throw Error('素材不是可用的 SVG：'+part.id);
+  const keep=part.layers.map((id:string)=>{
+   const n=doc.getElementById(id);
+   if(!n||n.parentNode!==svg)throw Error('未找到可独立使用的素材层：'+part.id+'/'+id);
+   return n;
+  });
+  for(const n of [...svg.children])if(n.localName!=='defs'&&!keep.includes(n))n.remove();
+  const uri='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(doc));
+  const image=await new T.ImageLoader().loadAsync(uri);
+  ctx.drawImage(image,0,0,canvas.width,canvas.height);
+ }
+ const texture=new T.CanvasTexture(canvas);
+ texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=8;
+ texture.userData.railBinding=binding;
+ return texture;
+}
+export async function mineTextures(p:any,binding:any){
+ const [cast,panSurface]=await Promise.all([loadCastTextures(p),loadBoundSurface(binding)]);
+ return {...cast,panSurface};
+}
 export function buildMine(p:any,tx:Record<string,T.Texture>){
  const g=new T.Group(), c=p.palette, L=p.lights, k=p.setConfig;
  const lit=(col:string)=>new T.MeshLambertMaterial({color:col});
@@ -255,17 +283,11 @@ export function buildMine(p:any,tx:Record<string,T.Texture>){
  const uv=bowl.attributes.uv, pos=bowl.attributes.position;
  for(let i=0;i<uv.count;i++)uv.setXY(i,(156+145*pos.getX(i)/.55)/314,1-(96+85*pos.getZ(i)/.55)/228);
  uv.needsUpdate=true;
- const bowlMat=new T.MeshPhongMaterial({color:dish?'#f3e5d4':'#3d566f',specular:"#253248",shininess:22,side:T.DoubleSide});
- if(!dish){
-  const metal=document.createElement('canvas');metal.width=metal.height=256;
-  const c=metal.getContext('2d')!;const g=c.createRadialGradient(128,128,5,128,128,125);
-  g.addColorStop(0,'#b8bdc7');g.addColorStop(.39,'#7d8999');g.addColorStop(.83,'#a3a8b3');g.addColorStop(1,'#e9edf3');
-  c.fillStyle=g;c.fillRect(0,0,256,256);
-  for(let i=0;i<39;i++){c.beginPath();c.arc(128,128,16+i*2.8,0,Math.PI*2);c.strokeStyle=i%3?'#879ab04d':'#e0e9fa63';c.stroke();}
-  for(let i=0;i<4950;i++){c.fillStyle=i%3?'#c6ccda53':'#38466165';const x=(i*14731%65521)/65521*256,y=(i*71713%65519)/65519*256;c.fillRect(x,y,i%11?.75:1.4,.70);}
-  const map=new T.CanvasTexture(metal);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;bowlMat.map=map;
- }
- mesh(prop,bowl,bowlMat);
+ const surfaceTex=tx.panSurface;
+ if(!surfaceTex?.userData.railBinding)throw Error('盘底必须使用技能选中的素材，不允许用临时材质');
+ const bowlMat=new T.MeshPhongMaterial({map:surfaceTex,color:'#e1e6f1',specular:'#293243',shininess:22,side:T.DoubleSide});
+ const bowlSurface=mesh(prop,bowl,bowlMat);
+
  const rim=mesh(prop,new T.TorusGeometry(.554,.017,12,80),lit(dish?'#fff0d8':'#99b3c9'),0,.015,0);rim.rotation.x=Math.PI/2;
  const grains=Array.from({length:dish?0:39},(_,i)=>mesh(prop,new T.IcosahedronGeometry(.006+(i%4)*.003,0),lit(['#675b54','#303848','#a79770','#292436'][i%4]),0,0,0));
  const nugget=mesh(prop,new T.DodecahedronGeometry(.034,0),new T.MeshPhongMaterial({color:dish?'#17345b':'#FFC63D',shininess:dish?74:45,emissive:dish?'#0e1932':'#B5660C',emissiveIntensity:dish?.08:.34}));nugget.scale.set(1.12,.75,.92);
@@ -294,7 +316,7 @@ export function buildMine(p:any,tx:Record<string,T.Texture>){
  mesh(inspect,new T.TorusGeometry(.108,.013,10,40),gold,-.043,.157,0);
  const handle=mesh(inspect,new T.CylinderGeometry(.021,.025,.118,12),lit('#634734'),-.020,.041,0);
  handle.rotation.z=.19;
- return {g,actor,pivot,pose,head,headMat,cranial,jacket,neck,prop,grains,nugget,arms,hands,contact,glow,tx,inspect};
+ return {g,actor,pivot,pose,head,headMat,cranial,jacket,neck,prop,grains,nugget,arms,hands,contact,glow,tx,inspect,bowlSurface};
 }
 export function poseMine(w:ReturnType<typeof buildMine>,f:number,p:any,cam:T.PerspectiveCamera,outputFrame:number){
  const e=p.eventFrames, grab=phase(f,e.reach,e.held), body=performanceAt(p.performance,f);
@@ -367,7 +389,11 @@ export function poseMine(w:ReturnType<typeof buildMine>,f:number,p:any,cam:T.Per
  if(pov||f===0||p.decisions.some((d:any)=>Math.abs(d.in-f)<=1)||[e.held-1,e.held,e.reveal-1,e.reveal,e.look,p.appliedShotSkill?.pushOut].includes(f))
  console.log('RAIL_FULL '+JSON.stringify({f,view:d.view,actor:p.actorId,prop:p.propId,action:p.actionId,set:p.set,palette:p.paletteId,lighting:p.lightingId,expression:idx,grip,supportGap:w.hands.map((h,i)=>h.localToWorld(v(0,PALM_H,0)).distanceTo(support[i])),palmBelow:w.hands.map((h,i)=>support[i].y-h.position.y),tiltDeg:Math.acos(v(0,1,0).applyQuaternion(w.prop.quaternion).y)*180/Math.PI,revealed:p.handledProp?w.nugget.position.x>=.09999:w.nugget.visible,pan:w.prop.position.toArray(),performance:body,pov:povTrace}));
  const headClearance=headPropClearance(w.head,w.prop);
- console.log('RAIL_NATIVE '+JSON.stringify({frame:outputFrame,group:'mine-sift',view:d.view,sourceFrame:f,lead:povTrace,grip,restPan,inspection:inspectLift,handGaps:w.hands.map((h,i)=>h.localToWorld(v(0,PALM_H,0)).distanceTo(support[i])),headClearance,pan:w.prop.position.toArray(),expression:idx,particle:w.nugget.visible,applied:{story:p.appliedShotSkill.id,prop:p.propId,space:p.set,environment:p.surroundIds,lighting:p.lightingId,color:p.paletteId,continuity:p.actionId}}));
+ const usedMap=(w.bowlSurface.material as T.MeshPhongMaterial).map;
+ const visible=w.bowlSurface.visible&&w.prop.visible&&w.g.visible;
+ const assetUse=visible&&usedMap===w.tx.panSurface ? {panSurface:usedMap.userData.railBinding} : {};
+
+ console.log('RAIL_NATIVE '+JSON.stringify({frame:outputFrame,group:'mine-sift',assetUse,view:d.view,sourceFrame:f,lead:povTrace,grip,restPan,inspection:inspectLift,handGaps:w.hands.map((h,i)=>h.localToWorld(v(0,PALM_H,0)).distanceTo(support[i])),headClearance,pan:w.prop.position.toArray(),expression:idx,particle:w.nugget.visible,applied:{story:p.appliedShotSkill.id,prop:p.propId,space:p.set,environment:p.surroundIds,lighting:p.lightingId,color:p.paletteId,continuity:p.actionId}}));
  return povTrace?v().fromArray(povTrace.target):v().fromArray(p.cameras[d.view].t);
 
 }

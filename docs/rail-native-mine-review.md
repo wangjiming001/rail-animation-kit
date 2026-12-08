@@ -7,7 +7,8 @@ The native Rail workshop-only compiler rejected this scene. The first repair is 
 Prepare original Rail word-timing fixture as required by the unmodified native story import, previously locally generated only for the engine test. Local dependencies, adapted SVGs in public/native-mine and the previous resolved performance plan are required. Those private working copies are not dependencies shipped to main. The .3 draft output is deliberately silent and not the production default.
 
 ```sh
-node scripts/rail-native-mine-plan.mjs <reviewed-mine-plan.json> <rail-profile.json>
+node scripts/rail-mine-asset-inventory.mjs <道具资产库> <inventory.json>
+node scripts/rail-native-mine-plan.mjs <reviewed-mine-plan.json> <rail-profile.json> <inventory.json>
 BRIDGE_ENTRY=native-mine-entry.tsx RAIL_REQUIRE_SKILLS=1 RAIL_SKILL_PLAN=<rail-profile.json> \
  node upstream/claude-shorts-skills/skills/cartoon-3d-short/templates/scripts/render_draft.mjs \
  NativeRailMine out/mine.mp4 <approved-mix-or-silent-fixture.wav> --scale .3
@@ -19,3 +20,12 @@ On a fresh clone, copy the authorized working assets into `public/native-mine/` 
 ## Observed outcome
 
 The original draft renderer wrote and decoded 128 frames at 30 fps, with cuts at F42 and F106 and a single continuous close-up change at F72–81. Retained continuous grip and pan state at both cuts. The workshop profile still produced its previously supported frame. Visually, the mine variant improves the pan material and progresses to the magnifier; it still lacks the original's grounded lighting, visible off-pan depth, and clearly localised concentration of fine gold sediment. This is an engineering test, not visual approval or a claim of general new-story generation.
+
+
+## Asset policy
+
+The mine profile resolves the pan interior before rendering: compatible complete inventory asset, then a compatible recorded assembly from verified existing parts, then a newly drawn asset that has been registered. Match the required views and actions; unsupported use does not count as stock. Each recipe lists the original part IDs. Missing files or layers stop the draft instead of silently switching materials.
+
+The renderer maps the selected **bowl / wear / recess** layers onto its native 3D pan. It does not flatten the SVG's baked-in contents onto the model; moving particles stay separate. Output is withheld unless the observed mapping matches the decision for the rendered range. The test is not a visual quality verdict. Other roles/scenes still need adapters; the original default and final gate are unchanged.
+
+Inventory schema: `library`, `assemblies`, `drawings` are lists. Candidate entries declare an ID, family, supported views/actions, relative SVG file and actual top-level layer IDs. Assembly entries declare compatible views/actions and ordered existing part IDs; pan layers are registered to the same 314:228 view box. Redrawn entries are finished files, not permission to auto-create an unknown shape. Test the priority and rejection paths with `node --test scripts/rail-asset-policy.test.mjs`.
