@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {verifyShotSkill} from './shot-skills/pov.mjs';
 import {auditRig} from './head-rig.mjs';
 import {checkPerformance,performanceAt} from './performance.mjs';
 import path from 'node:path';
@@ -18,17 +19,18 @@ const intents=JSON.parse(fs.readFileSync(new URL('./styles.json',import.meta.url
 const labels=['文案/表演/运镜','关键道具','空间/人物站位','环境道具','灯光','配色','换机位复验'];
 
 export function preflight(folder,plan,{baseline,change,reference}={}){
+ verifyShotSkill(plan);
  checkPerformance(plan);
  const picked=intents[plan.selection?.intent];
  ok(picked&&picked.set===plan.set&&picked.lighting===plan.lightingId&&picked.palette===plan.paletteId,'出片被拦：场景、灯光和配色未按剧情用途选定');
  if(picked.set==='set.cave_recess')ok(plan.setConfig?.type==='mine'&&plan.setConfig.receiver==='r-mine-wood-barrel'&&plan.setConfig.receiverColors?.length>=3&&Array.isArray(plan.lights?.lampTarget)&&plan.lights.lampIntensity>0,'矿道镜头缺接砂桶或盘内照明');
- if(plan.performance&&plan.setConfig.characterFit?.solid!=='top-hat.v1')throw Error('AI 表演必须绑定经本次适配的立体角色');
+ if(plan.performance&&!['top-hat.v1','miner-sifting.v1'].includes(plan.setConfig.characterFit?.solid))throw Error('AI 表演必须绑定经本次适配的立体角色');
  if(plan.handledProp){
   const s=plan.handledProp;
   ok(s.style==='white-saucer'&&plan.propId==='r-study-white-saucer'&&s.scale?.length===3&&s.scale.every(x=>Number.isFinite(x)&&x>=.7&&x<=1),'道具未在双手托持能力范围内');
  }
  const frame=n=>Number.isInteger(n)&&n>=0&&n<plan.frames;
- ok(Number.isInteger(plan.frames)&&plan.frames>0&&plan.fps===24,'时间轴：缺片长或帧率不受当前入口支持');
+ ok(Number.isInteger(plan.frames)&&plan.frames>0&&[24,30].includes(plan.fps),'时间轴：缺片长或帧率不受当前入口支持');
  for(const [keys,label] of [[['actorId','set','setConfig','cameras'],'空间/人物站位'],[['lightingId','lights'],'灯光'],[['paletteId','palette'],'配色'],[['propId'],'关键道具'],[['actionId','curves','eventFrames'],'动作']]){
   for(const k of keys)ok(present(plan[k])||object(plan[k]),label+'：缺 '+k);
  }
@@ -77,7 +79,7 @@ export function preflight(folder,plan,{baseline,change,reference}={}){
   ok(changed.length===1,'没有检测到指定项的实际变化，不能作为新旧对比');
   comparison={changed:change,original:reference,baseline:path.basename(path.dirname(path.resolve(baseline)))};
  }
- return {schema:1,collision,title:plan.title,sourceReference:reference??null,comparison,checks,
+ return {schema:1,shotSkill:plan.appliedShotSkill,collision,title:plan.title,sourceReference:reference??null,comparison,checks,
   selection:plan.selection,applied:{receiver:plan.setConfig.receiver??null,actor:plan.actorId,action:plan.actionId,prop:plan.propId,set:plan.set,dressing:plan.surroundIds,lighting:plan.lightingId,palette:plan.paletteId},
   shots:plan.decisions.map(({id,in:a,out:b,view,newInfo})=>({id,in:a,out:b,view,newInfo})),
   status:'preflight-passed-visual-review-required',

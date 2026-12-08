@@ -1,3 +1,4 @@
+import {runPov} from './shot-skills/pov.mjs';
 import {performanceAt} from './performance.mjs';
 import {contour as PAN_OUTER,neckPose,headPropClearance,requireClearance} from './head-rig.mjs';
 import React,{useMemo,useState,useEffect} from 'react';
@@ -14,7 +15,7 @@ const PALM_X=.505,PALM_Z=.07,PALM_H=.037;
 const SUPPORT_Y=curve(Math.hypot(PALM_X,PALM_Z),PAN_OUTER);
 let promise:Promise<Record<string,T.Texture>>|undefined;
 const textures=(p:any)=>promise??=Promise.all(['body','hero',...Array.from({length:13},(_,i)=>'head-'+i),...p.surroundIds.map((_:any,i:number)=>'context-'+i)].map(async n=>{let url=staticFile(n+'.svg');
- if(p.setConfig.characterFit?.solid==='top-hat.v1'&&n.startsWith('head-')){
+ if(['top-hat.v1','miner-sifting.v1'].includes(p.setConfig.characterFit?.solid)&&n.startsWith('head-')){
   const d=new DOMParser().parseFromString(await (await fetch(url)).text(),'image/svg+xml');
   for(const layer of ['face','headwear-or-hair'])d.getElementById(layer)?.remove();
   url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(d));
@@ -174,7 +175,8 @@ function make(p:any,tx:Record<string,T.Texture>){
  const head=new T.Group();pose.add(head);
  let headMat:T.MeshLambertMaterial;
  let cranial:T.Mesh|undefined, jacket:T.Mesh|undefined, neck:T.Mesh|undefined;
- if(fit?.solid==='top-hat.v1'){
+ const miner=fit?.solid==='miner-sifting.v1';
+ if(fit?.solid==='top-hat.v1'||miner){
   // Draw only the expression on a closed, shaded head. No face or hat card remains.
   function round(parent:T.Group,x:number,y:number,z:number,rx:number,ry:number,rz:number,base:string,texture?:T.Texture){
    const geo=new T.SphereGeometry(1,56,36);
@@ -192,7 +194,7 @@ function make(p:any,tx:Record<string,T.Texture>){
    };
    return mesh(parent,geo,mat,x,y,z);
   }
-  jacket=round(pose,0,1.08,-.04,.438,.528,.235,'#80313A',tx.body);
+  jacket=round(pose,0,1.13,-.04,miner?.382:.438,miner?.459:.528,.235,miner?'#704261':'#80313A',tx.body);
   neck=mesh(pose,new T.CylinderGeometry(.139,.156,.265,20),lit('#F5EEE6'),0,1.56,-.04);
   cranial=round(head,0,2.021,-.026,.491,.467,.301,'#F5EEE6',tx['head-0']);
   headMat=cranial.material as T.MeshLambertMaterial;
@@ -201,10 +203,19 @@ function make(p:any,tx:Record<string,T.Texture>){
   function hat(y:number,w:number,d:number,h:number,mat:T.Material){
    const o=mesh(head,new T.CylinderGeometry(.96,1,h,50),mat,0,y,-.059);o.scale.set(w,1,d);return o;
   }
-  hat(2.553,.374,.276,.432,hmat);
-  hat(2.373,.377,.281,.090,hatInk);
-  hat(2.290,.665,.351,.072,hmat);
-  hat(2.248,.640,.340,.047,hatInk);
+  if(miner){
+   const cap=round(head,-.032,2.337,-.072,.472,.191,.298,'#262633');
+   cap.rotation.z=.12;
+   const brim=hat(2.260,.572,.344,.044,lit('#211f28'));brim.rotation.z=.105;
+   // Visible circular light fitting marks the exact character from this sequence.
+   const buckle=mesh(head,new T.CylinderGeometry(.076,.076,.036,28),lit('#e2ddcf'),.344,2.308,.117);
+   buckle.rotation.x=Math.PI/2;buckle.rotation.y=.34;
+  }else{
+   hat(2.553,.374,.276,.432,hmat);
+   hat(2.373,.377,.281,.090,hatInk);
+   hat(2.290,.665,.351,.072,hmat);
+   hat(2.248,.640,.340,.047,hatInk);
+  }
   for(const side of [-1,1]){
    const pts=[v(.155*side,.61,-.02),v(.167*side,.37,.011),v(.209*side,.174,.038),v(.263*side,.176,.106)];
    mesh(actor,new T.TubeGeometry(new T.CatmullRomCurve3(pts),12,.020,8,false),hatInk);
@@ -297,13 +308,17 @@ function toFrame(w:ReturnType<typeof make>,f:number,p:any,cam:T.PerspectiveCamer
  const idx=Math.min(12,Math.round(body?body.expression:6*focused+6*feel));if(w.headMat.map!==w.tx['head-'+idx])w.headMat.map=w.tx['head-'+idx];
  if(body){neckPose(w.head,body.pitch,body.yaw,body.expression);}
  else{w.head.position.set(.016*Math.sin(loop*6.283)*damp,-.045*focused-.056*feel,.042*feel);w.head.rotation.y=-.065*focused+.135*feel;}
- const d=p.decisions.find((d:any)=>d.in<=f&&f<d.out);const preset=d.view==='hands'&&p.setConfig.type!=='mine'?{p:[.68,3.25,4.22],t:[0,1.56,.17],fov:27}:p.cameras[d.view];
+ const d=p.decisions.find((d:any)=>d.in<=f&&f<d.out);
+ const pov=d.view==='hands';w.actor.visible=!pov;
+ let povTrace=null;
+ if(pov){povTrace=runPov(cam,w,p,f);}
+ else{const preset=d.view==='hands'&&p.setConfig.type!=='mine'?{p:[.68,3.25,4.22],t:[0,1.56,.17],fov:27}:p.cameras[d.view];
  const push=phase(f,d.in,d.out-1); cam.position.fromArray(preset.p);const target=v().fromArray(preset.t);
  const move=p.cameraPush&&d.view==='hands'?phase(f,p.cameraPush.in,p.cameraPush.out):0;
  if(move){cam.position.lerp(v().fromArray(p.cameraPush.position),move);target.lerp(v().fromArray(p.cameraPush.target),move);}
  if(!p.cameraPush)cam.position.z-=.14*push;
- cam.lookAt(target);cam.fov=preset.fov+((p.cameraPush?.fov??preset.fov)-preset.fov)*move;cam.updateProjectionMatrix();
- if(p.setConfig.characterFit?.solid==='top-hat.v1'){
+ cam.lookAt(target);cam.fov=preset.fov+((p.cameraPush?.fov??preset.fov)-preset.fov)*move;cam.updateProjectionMatrix();}
+ if(['top-hat.v1','miner-sifting.v1'].includes(p.setConfig.characterFit?.solid)){
   const depth=(m:T.Mesh|undefined)=>{if(!m)return 0;m.geometry.computeBoundingBox();return m.geometry.boundingBox!.getSize(v()).z;};
   const headDepth=depth(w.cranial), bodyDepth=depth(w.jacket);
   if(headDepth<.40||bodyDepth<.30||!w.neck)throw Error('角色厚度未达到本次试片要求，禁止用贴片代替');
@@ -315,8 +330,8 @@ function toFrame(w:ReturnType<typeof make>,f:number,p:any,cam:T.PerspectiveCamer
   if(body)requireClearance(headPropGap!,f);
   console.log('ROLE_VOLUME '+JSON.stringify({f,headDepth,bodyDepth,neckOverlap,headPropGap}));
  }
- if(f===0||p.decisions.some((d:any)=>Math.abs(d.in-f)<=1)||[e.held-1,e.held,e.reveal-1,e.reveal,e.look].includes(f))
- console.log('RAIL_FULL '+JSON.stringify({f,view:d.view,actor:p.actorId,prop:p.propId,action:p.actionId,set:p.set,palette:p.paletteId,lighting:p.lightingId,expression:idx,grip,supportGap:w.hands.map((h,i)=>h.localToWorld(v(0,PALM_H,0)).distanceTo(support[i])),palmBelow:w.hands.map((h,i)=>support[i].y-h.position.y),tiltDeg:Math.acos(v(0,1,0).applyQuaternion(w.prop.quaternion).y)*180/Math.PI,revealed:p.handledProp?w.nugget.position.x>=.09999:w.nugget.visible,pan:w.prop.position.toArray(),performance:body}));
+ if(pov||f===0||p.decisions.some((d:any)=>Math.abs(d.in-f)<=1)||[e.held-1,e.held,e.reveal-1,e.reveal,e.look,p.appliedShotSkill?.pushOut].includes(f))
+ console.log('RAIL_FULL '+JSON.stringify({f,view:d.view,actor:p.actorId,prop:p.propId,action:p.actionId,set:p.set,palette:p.paletteId,lighting:p.lightingId,expression:idx,grip,supportGap:w.hands.map((h,i)=>h.localToWorld(v(0,PALM_H,0)).distanceTo(support[i])),palmBelow:w.hands.map((h,i)=>support[i].y-h.position.y),tiltDeg:Math.acos(v(0,1,0).applyQuaternion(w.prop.quaternion).y)*180/Math.PI,revealed:p.handledProp?w.nugget.position.x>=.09999:w.nugget.visible,pan:w.prop.position.toArray(),performance:body,pov:povTrace}));
 }
 function World({p,tx}:any){
  const {camera,gl,scene}=useThree(),f=useCurrentFrame();const w=useMemo(()=>make(p,tx),[p,tx]);
@@ -331,7 +346,7 @@ function Shot({plan:p}:any){
  const line=p.voices.find((x:any)=>f>=x.start&&f<x.start+x.frames);
  return <AbsoluteFill>{tx?<ThreeCanvas width={540} height={960} shadows={Boolean(p.lights.wallLantern)} gl={{antialias:true,preserveDrawingBuffer:true}} camera={{near:.08,far:60}}><World p={p} tx={tx}/></ThreeCanvas>:null}
  {p.voices.map((x:any,i:number)=><Sequence key={i} from={x.start} durationInFrames={x.frames} layout="none"><Html5Audio src={staticFile('voice-'+i+'.wav')} volume={.88}/></Sequence>)}
- {p.sounds.map((x:any)=><Sequence key={x.id} from={x.frame} durationInFrames={4} layout="none"><Html5Audio src={staticFile(x.id+'.wav')} volume={.68}/></Sequence>)}
+ {p.sounds.map((x:any)=><Sequence key={x.id} from={x.frame} durationInFrames={Math.round(4*(p.fps??24)/24)} layout="none"><Html5Audio src={staticFile(x.id+'.wav')} volume={.68}/></Sequence>)}
  {line?<div style={{position:'absolute',bottom:81,left:24,right:24,textAlign:'center',fontFamily:'Noto Sans CJK SC,sans-serif',fontSize:25,fontWeight:700,color:'#FFF9F2'}}><span style={{padding:'6px 12px',background:'rgba(25,24,41,.88)',borderRadius:8}}>{line.text}</span></div>:null}</AbsoluteFill>
 }
-registerRoot(()=> <Composition id="RailFull" width={540} height={960} fps={24} durationInFrames={240} component={Shot} defaultProps={{plan:null}} calculateMetadata={({props})=>({durationInFrames:props.plan?.frames??240})}/>);
+registerRoot(()=> <Composition id="RailFull" width={540} height={960} fps={24} durationInFrames={240} component={Shot} defaultProps={{plan:null}} calculateMetadata={({props})=>({durationInFrames:props.plan?.frames??240,fps:props.plan?.fps??24})}/>);
