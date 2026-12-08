@@ -93,3 +93,21 @@ npm run qa -- out/rick-space-study/space-cabin-current.mp4 out/rick-space-study/
 - [上游技能目录](upstream/claude-shorts-skills/skills/) 和 [引擎源码](upstream/claude-shorts-skills/engines/)
 
 上游导演文档描述的是配套 Remotion 工程。仓库根目录的同名命令是本项目依照公开规范编写的 Rail 分镜入口，使用本页的参数和输出格式。
+
+### 站台接动作计划（Remotion）
+
+站台场景沿用审查分支的源码，读取所选导演计划。原制作工程的
+`public/r-station/` 应含 vest.svg、hair-edges.svg、case.svg 及
+face-0.svg 至 face-14.svg。缺原素材会列出文件并退出。
+从仓库根目录运行（public 也可通过 `--public /路径/public` 指定）：
+
+```bash
+npm ci
+npm run render:station -- --out out/station-f52
+npm run render:station -- --plan docs/rail-skills-review/station-source/src/sandboxes/r-station-tight/director-plan-f55.json --out out/station-f55
+```
+
+两次分别输出 picture.mp4 及从该视频解码的 F51–F56 PNG。需要 FFmpeg；
+可用 CHROME 指定 Chromium 可执行文件。验收时用 ffprobe 核对两个视频均为
+102 帧、24 fps、4.25 秒。同看 F51、F55、F56，再核对 F52–F54：
+两版此处视角不同，右门开度、灯亮度、迈步相位、箱相对持箱手的位置应延续。
