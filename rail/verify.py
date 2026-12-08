@@ -11,7 +11,13 @@ for d in q['decisions'][1:]:
  a,b=(tr[d['in']-1],tr[d['in']]); assert a['view']!=b['view']
  assert all(a[k]==b[k] for k in ('set','palette','lighting','actor','prop','action'))
  assert math.dist(a['pan'],b['pan'])<.10
- assert max(a['handGap']+b['handGap'])<1e-7 and a['grip'] and b['grip']
+ assert max(a['supportGap']+b['supportGap'])<1e-7 and a['grip'] and b['grip']
+for x in trace:
+ if x['grip']:
+  assert all(y>.029 for y in x['palmBelow']),x
+  assert max(x['supportGap'])<1e-7,x
+  assert x['tiltDeg']<12,x
+assert not tr[e['held']-1]['grip'] and tr[e['held']]['grip']
 # Listen for the tone using the decoded audio samples. Speech is allowed underneath.
 import array
 samples=array.array('f');samples.frombytes(sp.check_output(['ffmpeg','-v','error','-i',str(f),'-map','0:a:0','-ac','1','-ar','48000','-f','f32le','-']))

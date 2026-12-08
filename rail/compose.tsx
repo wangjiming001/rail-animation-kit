@@ -8,6 +8,9 @@ const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 const ease=(x:number)=>{const t=clamp(x);return t*t*(3-2*t)};
 const phase=(f:number,a:number,b:number)=>ease((f-a)/(b-a));
 function curve(f:number,k:number[][]){for(let i=1;i<k.length;i++){if(f<=k[i][0]){const [a,y]=k[i-1], [b,z]=k[i]; return y+(z-y)*clamp((f-a)/(b-a))}}return k.at(-1)![1];}
+const PAN_OUTER=[[0,-.142],[.26,-.142],[.39,-.125],[.47,-.088],[.54,-.026],[.56,.014]];
+const PALM_X=.505,PALM_Z=.07,PALM_H=.037;
+const SUPPORT_Y=curve(Math.hypot(PALM_X,PALM_Z),PAN_OUTER);
 let promise:Promise<Record<string,T.Texture>>|undefined;
 const textures=(p:any)=>promise??=Promise.all(['body','hero',...Array.from({length:13},(_,i)=>'head-'+i),...p.surroundIds.map((_:any,i:number)=>'context-'+i)].map(async n=>{const t=await new T.TextureLoader().loadAsync(staticFile(n+'.svg'));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return [n,t] as const})).then(v=>Object.fromEntries(v));
 function make(p:any,tx:Record<string,T.Texture>){
@@ -72,20 +75,32 @@ function make(p:any,tx:Record<string,T.Texture>){
  flat(actor,'body',0,1.437,0,1.71,2.88);
  const head=new T.Group(); actor.add(head);const headMesh=flat(head,'head-0',0,1.437,.042,1.71,2.88,.12);
  const headMat=headMesh.material as T.MeshLambertMaterial;
- const prop=new T.Group();prop.scale.setScalar(.77);g.add(prop);
- const hero=flat(prop,'hero',0,0,0,1.45,1.05,.035);
- // Mesh accents travel within the bowl; the base outline and coloration remain the original SVG.
- const grains=Array.from({length:23},(_,i)=>mesh(prop,new T.IcosahedronGeometry(.019+(i%4)*.005,0),lit(['#93887E','#526075','#B09571','#57475C'][i%4]),0,0,.08));
- const nugget=mesh(prop,new T.DodecahedronGeometry(.082,0),new T.MeshPhongMaterial({color:'#FFC63D',shininess:45,emissive:'#B5660C',emissiveIntensity:.34}),.20,.18,.105);nugget.scale.set(1.16,.75,.69);
+ // Existing SVG artwork mapped onto a shallow, open 3D bowl, not a vertical card.
+ const prop=new T.Group();g.add(prop);
+ const lathe=(profile:number[][],mat:T.Material)=>mesh(prop,new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),64),mat);
+ const surface=[ [0,-.110],[.18,-.110],[.33,-.095],[.43,-.064],[.50,-.026],[.55,.016] ];
+ lathe(PAN_OUTER,new T.MeshLambertMaterial({color:'#293347',side:T.DoubleSide}));
+ const bowl=new T.LatheGeometry(surface.map(([r,h])=>new T.Vector2(r,h)),64);
+ const uv=bowl.attributes.uv, pos=bowl.attributes.position;
+ for(let i=0;i<uv.count;i++)uv.setXY(i,(156+145*pos.getX(i)/.55)/314,1-(96+85*pos.getZ(i)/.55)/228);
+ uv.needsUpdate=true;mesh(prop,bowl,new T.MeshLambertMaterial({map:tx.hero,side:T.DoubleSide}));
+ const rim=mesh(prop,new T.TorusGeometry(.554,.017,12,80),lit('#7F8C9D'),0,.015,0);rim.rotation.x=Math.PI/2;
+ const grains=Array.from({length:23},(_,i)=>mesh(prop,new T.IcosahedronGeometry(.012+(i%4)*.004,0),lit(['#93887E','#526075','#B09571','#57475C'][i%4]),0,0,0));
+ const nugget=mesh(prop,new T.DodecahedronGeometry(.057,0),new T.MeshPhongMaterial({color:'#FFC63D',shininess:45,emissive:'#B5660C',emissiveIntensity:.34}));nugget.scale.set(1.12,.75,.92);
  const arms=[-1,1].map(()=>mesh(g,new T.BufferGeometry(),lit(ink)));
- const hands=[-1,1].map(()=>mesh(g,new T.SphereGeometry(.063,16,11),lit('#E7C9B2')));
- const trim=[-1,1].map(()=>mesh(g,new T.SphereGeometry(.072,16,11),lit(ink)));
+ const hands=[-1,1].map((side)=>{
+  const palm=new T.Group();g.add(palm);
+  const main=mesh(palm,new T.SphereGeometry(1,16,11),lit('#E7C9B2'));main.scale.set(.115,.037,.102);
+  for(let i=0;i<3;i++){const digit=mesh(palm,new T.SphereGeometry(1,12,8),lit('#E7C9B2'),side*(.082+i*.013),.012,.056-i*.038);digit.scale.set(.039,.036,.021);}
+  const thumb=mesh(palm,new T.SphereGeometry(1,12,8),lit('#EDD0B9'),-side*.045,.019,-.086);thumb.scale.set(.038,.034,.047);
+  return palm;
+ });
  const lamp=new T.PointLight(L.lamp,L.lampIntensity,6,2);lamp.position.fromArray(L.lampPos);g.add(lamp);
  const key=new T.DirectionalLight(L.key,L.keyIntensity);key.position.set(2.3,4.8,4.6);g.add(key);
  const window=new T.DirectionalLight(L.window,L.windowIntensity);window.position.fromArray(L.windowPos);g.add(window);
  g.add(new T.HemisphereLight(L.sky,L.ground,L.ambient));
  const glow=disk(1.21,1.115,.33,2.05,'#FFBE6E',L.shade?.28:0,.69);
- return {g,actor,head,headMat,hero,prop,grains,nugget,arms,hands,trim,contact,glow,tx};
+ return {g,actor,head,headMat,prop,grains,nugget,arms,hands,contact,glow,tx};
 }
 function toFrame(w:ReturnType<typeof make>,f:number,p:any,cam:T.PerspectiveCamera){
  const e=p.eventFrames, grab=phase(f,e.reach,e.held);
@@ -96,27 +111,29 @@ function toFrame(w:ReturnType<typeof make>,f:number,p:any,cam:T.PerspectiveCamer
  const px=(curve(source,p.curves.px)-186)*.009*damp;
  const py=(383-curve(source,p.curves.py))*.006*damp;
  const tt=curve(source,p.curves.theta)*Math.PI/180*damp;
- w.prop.position.set(px,1.377+.160*up-.125*steady+py,.61-.27*up);
- w.prop.rotation.set(-.19+.15*up,.06,tt); w.prop.updateMatrixWorld(true);
+ w.prop.position.set(px,1.252+.206*up-.048*steady+py,.67-.40*up);
+ w.prop.rotation.set(.042*up,.02*up,tt*.57); w.prop.updateMatrixWorld(true);
  w.contact.position.x=px;w.contact.position.z=w.prop.position.z; (w.contact.material as T.MeshBasicMaterial).opacity=.56-.36*up;
- const expected=[v(-.665,.10,.064),v(.665,.10,.064)].map(s=>w.prop.localToWorld(s));
+ const expected=[-1,1].map(i=>v(i*PALM_X,SUPPORT_Y-PALM_H,PALM_Z)).map(s=>w.prop.localToWorld(s));
+ const support=[-1,1].map(i=>v(i*PALM_X,SUPPORT_Y,PALM_Z)).map(s=>w.prop.localToWorld(s));
  const grip=grab>=1;
  for(let i=0;i<2;i++){
-  const side=i===0?-1:1, sh=v(.355*side,1.56,-.49), rest=v(.54*side,1.28,-.10);
-  const hand=rest.lerp(expected[i],grab), elbow=sh.clone().lerp(hand,.46).add(v(.14*side,-.17,.04));
-  w.arms[i].geometry.dispose();w.arms[i].geometry=new T.TubeGeometry(new T.CatmullRomCurve3([sh,elbow,hand]),12,.024,8,false);
-  w.hands[i].position.copy(hand);w.hands[i].scale.set(.94,.82,.83);w.trim[i].position.copy(hand).add(v(0,0,-.018));w.trim[i].scale.set(.99,.84,.83);
+  const side=i===0?-1:1, sh=v(.355*side,1.56,-.49), rest=v(.59*side,1.22,-.09);
+  const hand=rest.lerp(expected[i],grab), elbow=sh.clone().lerp(hand,.43).add(v(.145*side,-.205,-.025));
+  const wrist=hand.clone().add(v(.055*side,-.019,-.108));
+  w.arms[i].geometry.dispose();w.arms[i].geometry=new T.TubeGeometry(new T.CatmullRomCurve3([sh,elbow,wrist]),12,.024,8,false);
+  w.hands[i].position.copy(hand);w.hands[i].quaternion.identity().slerp(w.prop.quaternion,grab);w.hands[i].updateMatrixWorld(true);
  }
- const reveal=phase(f,e.reveal,e.reveal+6);w.nugget.visible=f>=e.reveal;w.nugget.position.set(-.09+.32*reveal,.14+.02*Math.sin(reveal*3),.10);w.nugget.scale.setScalar(.48+.44*reveal);
+ const reveal=phase(f,e.reveal,e.reveal+6);w.nugget.visible=f>=e.reveal;w.nugget.position.set(.10+.19*reveal,-.085+.010*Math.sin(reveal*3),.10);w.nugget.scale.setScalar(.48+.44*reveal);
  w.nugget.rotation.set(.23,.33,.36*reveal);
- w.grains.forEach((g,i)=>{const a=i*2.399,rr=(.12+.25*(i%8)/8);g.position.set(.12*Math.sin(loop*6.283)*damp+rr*Math.cos(a)-.08*reveal,.147+rr*.47*Math.sin(a),.075+Math.sin(i+loop*8)*.011*damp);});
+ w.grains.forEach((g,i)=>{const a=i*2.399,rr=(.10+.22*(i%8)/8);g.position.set(.05*Math.sin(loop*6.283)*damp+rr*Math.cos(a)-.05*reveal,-.088+Math.sin(i+loop*8)*.008*damp,rr*Math.sin(a));});
  const focused=phase(f,e.reach,e.held+10),feel=phase(f,e.reveal+6,e.look+8);
  const idx=Math.min(12,Math.round(6*focused+6*feel));if(w.headMat.map!==w.tx['head-'+idx])w.headMat.map=w.tx['head-'+idx];
  w.head.position.set(.016*Math.sin(loop*6.283)*damp,-.045*focused-.056*feel,.042*feel);w.head.rotation.y=-.065*focused+.135*feel;
- const d=p.decisions.find((d:any)=>d.in<=f&&f<d.out);const preset=p.cameras[d.view];
+ const d=p.decisions.find((d:any)=>d.in<=f&&f<d.out);const preset=d.view==='hands'?{p:[.68,3.25,4.22],t:[0,1.56,.17],fov:27}:p.cameras[d.view];
  const push=phase(f,d.in,d.out-1); cam.position.fromArray(preset.p);cam.position.z-=.14*push;cam.lookAt(v().fromArray(preset.t));cam.fov=preset.fov;cam.updateProjectionMatrix();
- if(f===0||p.decisions.some((d:any)=>Math.abs(d.in-f)<=1)||[e.held,e.reveal-1,e.reveal,e.look].includes(f))
- console.log('RAIL_FULL '+JSON.stringify({f,view:d.view,actor:p.actorId,prop:p.propId,action:p.actionId,set:p.set,palette:p.paletteId,lighting:p.lightingId,expression:idx,grip,handGap:w.hands.map((h,i)=>h.position.distanceTo(expected[i])),revealed:w.nugget.visible,pan:w.prop.position.toArray()}));
+ if(f===0||p.decisions.some((d:any)=>Math.abs(d.in-f)<=1)||[e.held-1,e.held,e.reveal-1,e.reveal,e.look].includes(f))
+ console.log('RAIL_FULL '+JSON.stringify({f,view:d.view,actor:p.actorId,prop:p.propId,action:p.actionId,set:p.set,palette:p.paletteId,lighting:p.lightingId,expression:idx,grip,supportGap:w.hands.map((h,i)=>h.localToWorld(v(0,PALM_H,0)).distanceTo(support[i])),palmBelow:w.hands.map((h,i)=>support[i].y-h.position.y),tiltDeg:Math.acos(v(0,1,0).applyQuaternion(w.prop.quaternion).y)*180/Math.PI,revealed:w.nugget.visible,pan:w.prop.position.toArray()}));
 }
 function World({p,tx}:any){
  const {camera,gl,scene}=useThree(),f=useCurrentFrame();const w=useMemo(()=>make(p,tx),[p,tx]);
