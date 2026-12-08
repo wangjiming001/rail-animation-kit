@@ -12,6 +12,10 @@ styles=read(Path(__file__).with_name('styles.json'))
 def lookup(d,k,where):
  if k not in d:raise SystemExit(f'{where}：找不到 {k}')
  return d[k]
+selection=lookup(styles['intents'],b.get('intent'),'未指定已接入的剧情用途，不允许默认工作间')
+for key in ('set','palette','lighting'):
+ if key in b and b[key]!=selection[key]:raise SystemExit(f'剧情用途与 {key} 不匹配')
+ b[key]=selection[key]
 env=lookup(styles['sets'],b['set'],'镜1：场景未接')
 candidate=lookup({c['id']:c for c in read(lib/'环境配置蒸馏'/'环境组件候选.json')['kits']},b['set'],'场景参考卡')
 palette=lookup(styles['palettes'],b['palette'],'镜1：色卡未接')
@@ -25,6 +29,10 @@ card=lookup({v['id']:v for v in read(motion/'身体动作卡.json')['cards']},b[
 if card['id']!='two_hand_sift' or card['actor']!=b['role'] or b['prop'] not in card['props']:
  raise SystemExit(f"镜2：{b['action']} 没有与 {b['role']} / {b['prop']} 一起校准的双手触点，禁止替用")
 for k in env['contextProps']:lookup(props,k,'镜1：环境道具未入库')
+if env.get('receiver'):
+ receiver=lookup(props,env['receiver'],'镜1：缺接砂桶')
+ env={**env,'receiverColors':receiver['color_area']}
+ if len(env['receiverColors'])<3:raise SystemExit('接砂桶缺入库材质色样')
 if len(b['voice'])!=3 or b['fps']!=24:raise SystemExit('本入口需要三句旁白、24fps')
 # Pull the authoritative spline knots, not a hand-transcribed approximation.
 tree=ast.parse((motion/'scripts'/'扩充动作.py').read_text())
@@ -67,14 +75,14 @@ cutA=start[1]-23; reveal=start[1]+14; cutB=start[2]-5
 events={'held':cutA-11,'reveal':reveal,'look':start[2]+10}
 I={'title':b['title'],'fps':24,'timing':'voice-aligned','events':events,
 'views':[{'id':k,'angle':ang,'size':sz,'sees':sees,'leads':[lead]} for k,ang,sz,sees,lead in [
- ('setup','工作台正斜面','中景',['actor','pan','bench','hands'],'space'),
+ ('setup','矿道斜面' if env.get('receiver') else '工作台正斜面','中景',['actor','pan','receiver' if env.get('receiver') else 'bench','hands'],'space'),
  ('hands','同侧较近、略俯','道具近景',['pan','hands','particle'],'reveal'),
  ('reaction','台边回看人物','人物中近景',['actor','pan','eyes'],'response')]],
 'beats':[{'id':k,'in':lo,'out':hi,'phase':ph,'lead':l,'newInfo':note,'mustShow':must,'mustHide':hide,'when':ev,'readFrames':n} for k,lo,hi,ph,l,note,must,hide,ev,n in [
- ('pick',0,cutA,'建立','space','盘先在台面，双手接住同一件东西。',['actor','pan','hands'],['particle'],'held',6),
+ ('pick',0,cutA,'建立','space','盘下有接砂桶，双手从桶沿托住同一件盘。' if env.get('receiver') else '盘先在台面，双手接住同一件东西。',['actor','pan','hands'],['particle'],'held',6),
  ('evidence',cutA,cutB,'操作与结果','reveal','镜头接住摇动，亮粒在盘内显露。',['hands','pan','particle'],[],'reveal',12),
  ('confirm',cutB,frames,'人物反馈','response','动作收住，眼睛落在盘上。',['actor','eyes','pan'],[],'look',15)]]}
 save(out/'director-input.json',I)
 decision=json.loads(subprocess.check_output(['node',str(a.director),str(out/'director-input.json')],text=True))
-save(out/'shot-plan.json',{**decision,'frames':frames,'set':b['set'],'paletteId':b['palette'],'lightingId':b['lighting'],'actorId':b['role'],'propId':b['prop'],'actionId':b['action'],'surroundIds':env['contextProps'],'setConfig':env,'palette':palette,'lights':lights,'cameras':styles['cameras'],'curves':curves,'eventFrames':{**events,'reach':cutA-31,'rock':cutA-2,'settle':cutB-1},'voices':[{'text':s,'start':t,'frames':n} for s,t,n in zip(b['voice'],start,length)],'sounds':[{'id':'move','frame':cutA-2},{'id':'reveal','frame':reveal}],'provenance':{'setReference':candidate['examples'],'motionReference':card['source'],'motionFrames':card['range'],'roleReference':actor['reference'],'propReference':prop['source_url'],'lightStatus':'按已确认法则制作的可运行参数，未声称恢复原片参数'}})
+save(out/'shot-plan.json',{**decision,'frames':frames,'set':b['set'],'paletteId':b['palette'],'lightingId':b['lighting'],'actorId':b['role'],'propId':b['prop'],'actionId':b['action'],'surroundIds':env['contextProps'],'setConfig':env,'palette':palette,'lights':lights,'cameras':styles['mineCameras' if env.get('receiver') else 'cameras'],'selection':{'intent':b['intent'],**selection},'curves':curves,'eventFrames':{**events,'reach':cutA-31,'rock':cutA-2,'settle':cutB-1},'voices':[{'text':s,'start':t,'frames':n} for s,t,n in zip(b['voice'],start,length)],'sounds':[{'id':'move','frame':cutA-2},{'id':'reveal','frame':reveal}],'provenance':{'setReference':candidate['examples'],'motionReference':card['source'],'motionFrames':card['range'],'roleReference':actor['reference'],'propReference':prop['source_url'],'lightStatus':'按已确认法则制作的可运行参数，未声称恢复原片参数'}})
 print(b['title'],frames,'frames',events, 'cuts',cutA,cutB)

@@ -12,9 +12,13 @@ function canonical(v){
  return v;
 }
 export const names=['story','prop','space','dressing','light','palette','continuity'];
+const intents=JSON.parse(fs.readFileSync(new URL('./styles.json',import.meta.url),'utf8')).intents;
 const labels=['文案/表演/运镜','关键道具','空间/人物站位','环境道具','灯光','配色','换机位复验'];
 
 export function preflight(folder,plan,{baseline,change,reference}={}){
+ const picked=intents[plan.selection?.intent];
+ ok(picked&&picked.set===plan.set&&picked.lighting===plan.lightingId&&picked.palette===plan.paletteId,'出片被拦：场景、灯光和配色未按剧情用途选定');
+ if(picked.set==='set.cave_recess')ok(plan.setConfig?.type==='mine'&&plan.setConfig.receiver==='r-mine-wood-barrel'&&plan.setConfig.receiverColors?.length>=3&&Array.isArray(plan.lights?.lampTarget)&&plan.lights.lampIntensity>0,'矿道镜头缺接砂桶或盘内照明');
  const frame=n=>Number.isInteger(n)&&n>=0&&n<plan.frames;
  ok(Number.isInteger(plan.frames)&&plan.frames>0&&plan.fps===24,'时间轴：缺片长或帧率不受当前入口支持');
  for(const [keys,label] of [[['actorId','set','setConfig','cameras'],'空间/人物站位'],[['lightingId','lights'],'灯光'],[['paletteId','palette'],'配色'],[['propId'],'关键道具'],[['actionId','curves','eventFrames'],'动作']]){
@@ -65,7 +69,7 @@ export function preflight(folder,plan,{baseline,change,reference}={}){
   comparison={changed:change,original:reference,baseline:path.basename(path.dirname(path.resolve(baseline)))};
  }
  return {schema:1,title:plan.title,sourceReference:reference??null,comparison,checks,
-  applied:{actor:plan.actorId,action:plan.actionId,prop:plan.propId,set:plan.set,dressing:plan.surroundIds,lighting:plan.lightingId,palette:plan.paletteId},
+  selection:plan.selection,applied:{receiver:plan.setConfig.receiver??null,actor:plan.actorId,action:plan.actionId,prop:plan.propId,set:plan.set,dressing:plan.surroundIds,lighting:plan.lightingId,palette:plan.paletteId},
   shots:plan.decisions.map(({id,in:a,out:b,view,newInfo})=>({id,in:a,out:b,view,newInfo})),
   status:'preflight-passed-visual-review-required',
   note:'技术检查只锁定计划与素材，不证明实际画面、风格、头部体积和操作因果已通过。'};

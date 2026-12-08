@@ -1,0 +1,40 @@
+{
+  "title": "砂里那点亮光",
+  "role": "r25-mine-top-hat",
+  "prop": "r-mine-pan",
+  "action": "two_hand_sift",
+  "expressions": {
+    "idle": {
+      "preset": "look-side",
+      "gaze": [
+        0.05,
+        0.7
+      ],
+      "fx": "none"
+    },
+    "focus": {
+      "preset": "skeptical",
+      "gaze": [
+        0.12,
+        0.9
+      ],
+      "fx": "none"
+    },
+    "result": {
+      "preset": "soft-open-smile",
+      "gaze": [
+        0.18,
+        0.72
+      ],
+      "fx": "none"
+    }
+  },
+  "voice": [
+    "别急着捡。他先用双手托住盘，让碎粒滚动。",
+    "看盘底。一点金光从碎粒中露出来了。",
+    "他把盘稳住，低头再看一眼。"
+  ],
+  "fps": 24,
+  "intent": "sift-over-bucket"
+}
+

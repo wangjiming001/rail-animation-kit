@@ -28,7 +28,53 @@ function make(p:any,tx:Record<string,T.Texture>){
   const ca=document.createElement('canvas');ca.width=128;ca.height=128;const d=ca.getContext('2d')!,a=d.createRadialGradient(64,64,6,64,64,64);a.addColorStop(0,col);a.addColorStop(1,'transparent');d.fillStyle=a;d.fillRect(0,0,128,128);
   const o=mesh(g,new T.PlaneGeometry(r,r*sz),new T.MeshBasicMaterial({map:new T.CanvasTexture(ca),opacity,transparent:true,depthWrite:false}),x,y,z);o.rotation.x=-Math.PI/2;return o;
  }
- const wz=k.wallZ;
+ const wz=k.wallZ, mine=k.type==='mine';
+ let contact:T.Mesh;
+ if(mine){
+  box(0,-.09,0,13,.17,16,c.floor);
+  box(0,2.25,wz,11,4.5,.25,'#221824');
+  for(let i=0;i<10;i++){
+   const x=i*.94-4.8,h=3.70+.36*Math.sin(i*1.03);
+   if(i!==7){
+    const rock=mesh(g,new T.DodecahedronGeometry(1,0),lit(i%3===0?c.side:c.wall),x,h/2-.12,wz+.15);
+    rock.scale.set(1.33,h/2+.96,.77);rock.rotation.set(.11,i*.43,.12*Math.sin(i));
+   }
+  }
+  for(const [x,z] of [[-2.25,-2.75],[2.35,-2.75],[-2.86,-.93],[2.91,-.93]]){
+   box(x,1.73,z,.23,3.46,.36,c.wood);box(x-.06,1.73,z+.188,.038,3.44,.025,c.support);
+  }
+  box(0,3.44,-2.78,5.25,.29,.38,c.support);
+  box(0,3.47,-.97,6.05,.29,.39,c.wood);
+  for(let i=0;i<9;i++)box(-3.64, .22+i*.32,-2.02,.25,.30,2.85,i%2?c.wood:c.support);
+  for(let i=0;i<60;i++){
+   const u=((i*37)%67)/67, vv=((i*23)%59)/59;
+   const stone=mesh(g,new T.IcosahedronGeometry(.06+.074*u,0),lit(i%3===0?c.support:c.cream),-3.8+7.6*u,.004,-2.45+5.6*vv);
+   stone.scale.set(1,.23,1.46);stone.rotation.y=i*.4;
+  }
+  flat(g,'context-0',-1.53,.55,-2.35,1.02,1.10);
+  flat(g,'context-1',-2.16,2.40,-2.53,.26,.43);
+  const z=k.receiverZ;
+  const barrel=(pts:number[][],mat:T.Material)=>mesh(g,new T.LatheGeometry(pts.map(([r,y])=>new T.Vector2(r,y)),64),mat,0,0,z);
+  barrel([[.49,.02],[.59,.23],[.625,.69],[.595,1.108],[.545,1.108],[.546,.74],[.51,.15],[0,.15]],new T.MeshLambertMaterial({color:k.receiverColors[1],side:T.DoubleSide}));
+  for(let i=0;i<18;i++){
+   const a=i*Math.PI/9;
+   const stave=box(.606*Math.cos(a),.56,z+.606*Math.sin(a),.032,.96,.20,i%3===0?c.wood:k.receiverColors[i%k.receiverColors.length]);
+   stave.rotation.y=-a;stave.rotation.z=.025;
+  }
+  for(const [r,y] of [[.579,.22],[.628,.72],[.592,1.102]]){
+   const ring=mesh(g,new T.TorusGeometry(r,.030,9,56),lit(y>1?c.wood:'#3a3230'),0,y,z);ring.rotation.x=Math.PI/2;
+  }
+  const water=mesh(g,new T.CircleGeometry(.522,64),new T.MeshPhongMaterial({color:'#345f83',shininess:84}),0,.88,z);
+  water.rotation.x=-Math.PI/2;
+  for(const dx of [-.18,.18])box(dx,1.082,z,.102,.056,1.17,c.wood);
+  disk(0,.008,z,.0+2.0,'#1e1421',.48,.91);
+  contact=disk(0,1.112,z,.51,'#2a1f26',.40,.8);
+  const [lx,ly,lz]=L.lampPos;
+  box(lx,ly+.33,lz,.054,.64,.057,c.support);
+  mesh(g,new T.CylinderGeometry(.10,.19,.12,16),lit('#48342a'),lx,ly+.055,lz);
+  mesh(g,new T.CylinderGeometry(.10,.115,.032,18),new T.MeshBasicMaterial({color:L.lamp}),lx,ly-.011,lz);
+ }else{
+
  box(0,-.09,0,13,.17,16,c.floor); box(0,2.25,wz,12,4.5,.18,c.wall);
  box(-4.25,2.18,-1.65,.18,4.35,5.6,c.side);
  box(0,.17,wz+.1,11,.32,.12,c.trim);
@@ -70,7 +116,8 @@ function make(p:any,tx:Record<string,T.Texture>){
  box(-1.22,1.137,.44,.47,.05,.38,c.accent);
  box(1.18,1.17,.28,.53,.11,.37,c.cabinet);
  box(1.17,1.24,.28,.44,.045,.33,c.cream);
- disk(0,.009,.23,3.8,'#211e37',.35,.87);const contact=disk(0,1.114,.59,1.60,'#332139',.54,.54);
+ disk(0,.009,.23,3.8,'#211e37',.35,.87);contact=disk(0,1.114,.59,1.60,'#332139',.54,.54);
+ }
  const actor=new T.Group();actor.position.set(0,0,-.57);g.add(actor);
  flat(actor,'body',0,1.437,0,1.71,2.88);
  const head=new T.Group(); actor.add(head);const headMesh=flat(head,'head-0',0,1.437,.042,1.71,2.88,.12);
@@ -95,11 +142,17 @@ function make(p:any,tx:Record<string,T.Texture>){
   const thumb=mesh(palm,new T.SphereGeometry(1,12,8),lit('#EDD0B9'),-side*.045,.019,-.086);thumb.scale.set(.038,.034,.047);
   return palm;
  });
- const lamp=new T.PointLight(L.lamp,L.lampIntensity,6,2);lamp.position.fromArray(L.lampPos);g.add(lamp);
+ if(mine){
+  const lamp=new T.SpotLight(L.lamp,L.lampIntensity,7,L.angle,.23,2);
+  lamp.position.fromArray(L.lampPos);lamp.target.position.fromArray(L.lampTarget);
+  g.add(lamp,lamp.target);
+ } else {
+  const lamp=new T.PointLight(L.lamp,L.lampIntensity,6,2);lamp.position.fromArray(L.lampPos);g.add(lamp);
+ }
  const key=new T.DirectionalLight(L.key,L.keyIntensity);key.position.set(2.3,4.8,4.6);g.add(key);
  const window=new T.DirectionalLight(L.window,L.windowIntensity);window.position.fromArray(L.windowPos);g.add(window);
  g.add(new T.HemisphereLight(L.sky,L.ground,L.ambient));
- const glow=disk(1.21,1.115,.33,2.05,'#FFBE6E',L.shade?.28:0,.69);
+ const glow=mine?null:disk(1.21,1.115,.33,2.05,'#FFBE6E',L.shade?.28:0,.69);
  return {g,actor,head,headMat,prop,grains,nugget,arms,hands,contact,glow,tx};
 }
 function toFrame(w:ReturnType<typeof make>,f:number,p:any,cam:T.PerspectiveCamera){
@@ -130,7 +183,7 @@ function toFrame(w:ReturnType<typeof make>,f:number,p:any,cam:T.PerspectiveCamer
  const focused=phase(f,e.reach,e.held+10),feel=phase(f,e.reveal+6,e.look+8);
  const idx=Math.min(12,Math.round(6*focused+6*feel));if(w.headMat.map!==w.tx['head-'+idx])w.headMat.map=w.tx['head-'+idx];
  w.head.position.set(.016*Math.sin(loop*6.283)*damp,-.045*focused-.056*feel,.042*feel);w.head.rotation.y=-.065*focused+.135*feel;
- const d=p.decisions.find((d:any)=>d.in<=f&&f<d.out);const preset=d.view==='hands'?{p:[.68,3.25,4.22],t:[0,1.56,.17],fov:27}:p.cameras[d.view];
+ const d=p.decisions.find((d:any)=>d.in<=f&&f<d.out);const preset=d.view==='hands'&&p.setConfig.type!=='mine'?{p:[.68,3.25,4.22],t:[0,1.56,.17],fov:27}:p.cameras[d.view];
  const push=phase(f,d.in,d.out-1); cam.position.fromArray(preset.p);cam.position.z-=.14*push;cam.lookAt(v().fromArray(preset.t));cam.fov=preset.fov;cam.updateProjectionMatrix();
  if(f===0||p.decisions.some((d:any)=>Math.abs(d.in-f)<=1)||[e.held-1,e.held,e.reveal-1,e.reveal,e.look].includes(f))
  console.log('RAIL_FULL '+JSON.stringify({f,view:d.view,actor:p.actorId,prop:p.propId,action:p.actionId,set:p.set,palette:p.paletteId,lighting:p.lightingId,expression:idx,grip,supportGap:w.hands.map((h,i)=>h.localToWorld(v(0,PALM_H,0)).distanceTo(support[i])),palmBelow:w.hands.map((h,i)=>support[i].y-h.position.y),tiltDeg:Math.acos(v(0,1,0).applyQuaternion(w.prop.quaternion).y)*180/Math.PI,revealed:w.nugget.visible,pan:w.prop.position.toArray()}));

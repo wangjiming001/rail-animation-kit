@@ -1,20 +1,39 @@
 {
- "title":"轻轻晃两下",
- "set":"set.workbench_wall",
- "palette":"workshop.blue-violet-brass.v1",
- "lighting":"interior.cold-window-warm-pool.v1",
- "role":"r25-mine-top-hat",
- "prop":"r-mine-pan",
- "action":"two_hand_sift",
- "expressions":{
-   "idle":{"preset":"look-side","gaze":[0.05,0.70],"fx":"none"},
-   "focus":{"preset":"skeptical","gaze":[0.12,0.90],"fx":"none"},
-   "result":{"preset":"soft-open-smile","gaze":[0.18,0.72],"fx":"none"}
- },
- "voice":[
-   "盘里都是细沙？别急，轻轻晃两下。",
-   "看右边。一粒亮东西露出来了。",
-   "他这才停手，低头看清楚。"
- ],
- "fps":24
+  "title": "轻轻晃两下",
+  "role": "r25-mine-top-hat",
+  "prop": "r-mine-pan",
+  "action": "two_hand_sift",
+  "expressions": {
+    "idle": {
+      "preset": "look-side",
+      "gaze": [
+        0.05,
+        0.7
+      ],
+      "fx": "none"
+    },
+    "focus": {
+      "preset": "skeptical",
+      "gaze": [
+        0.12,
+        0.9
+      ],
+      "fx": "none"
+    },
+    "result": {
+      "preset": "soft-open-smile",
+      "gaze": [
+        0.18,
+        0.72
+      ],
+      "fx": "none"
+    }
+  },
+  "voice": [
+    "盘里都是细沙？别急，轻轻晃两下。",
+    "看右边。一粒亮东西露出来了。",
+    "他这才停手，低头看清楚。"
+  ],
+  "fps": 24,
+  "intent": "dry-bench-demo"
 }

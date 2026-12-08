@@ -1,8 +1,5 @@
 {
   "title": "轻轻晃两下",
-  "set": "set.room_window",
-  "palette": "workshop.cool-day.v1",
-  "lighting": "interior.daylight.v1",
   "role": "r25-mine-top-hat",
   "prop": "r-mine-pan",
   "action": "two_hand_sift",
@@ -37,5 +34,6 @@
     "看右边。一粒亮东西露出来了。",
     "他这才停手，低头看清楚。"
   ],
-  "fps": 24
+  "fps": 24,
+  "intent": "day-bench-demo"
 }

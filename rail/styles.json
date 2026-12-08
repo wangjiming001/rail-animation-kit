@@ -1,19 +1,268 @@
 {
- "palettes": {
-   "workshop.blue-violet-brass.v1": {"wall":"#565285","side":"#435185","floor":"#736786","wood":"#B17D61","support":"#533759","trim":"#303154","shelf":"#756791","cabinet":"#397377","accent":"#CA6669","sky":"#5EB7F8","pane":"#82CEFF","cream":"#DDBF8C"},
-   "workshop.cool-day.v1": {"wall":"#B2D9DF","side":"#91B9C8","floor":"#968AB1","wood":"#DBC1A1","support":"#52647B","trim":"#456078","shelf":"#6F8597","cabinet":"#487D7F","accent":"#C95B72","sky":"#477BD7","pane":"#9BD8FF","cream":"#F7D192"}
- },
- "lights": {
-   "interior.cold-window-warm-pool.v1":{"sky":"#CCD7FF","ground":"#7B689F","ambient":1.45,"key":"#FFE7C9","keyIntensity":2.65,"window":"#A7C9FF","windowIntensity":1.5,"windowPos":[-3.2,3.7,-2.1],"lamp":"#FFB46F","lampIntensity":12.4,"lampPos":[1.59,2.84,-1.27],"shade":true},
-   "interior.daylight.v1":{"sky":"#EFFAFF","ground":"#98A0B5","ambient":1.75,"key":"#EAF5FF","keyIntensity":2.5,"window":"#B6DFFF","windowIntensity":1.8,"windowPos":[-3.2,3.7,-2.1],"lamp":"#FFEAC8","lampIntensity":0,"lampPos":[1.59,2.84,-1.27],"shade":false}
- },
- "sets":{
-   "set.workbench_wall":{"type":"workbench","foregroundX":2.78,"wallZ":-3.8,"shelfX":1.59,"windowX":-2.02,"tableSize":[3.4,1.65],"contextProps":["r-mine-wall-lantern","r-mine-wood-barrel","r-lab-glass-jar"]},
-   "set.room_window":{"type":"room","foregroundX":-2.54,"wallZ":-4.55,"shelfX":-1.55,"windowX":1.45,"tableSize":[3.18,1.7],"contextProps":["r-memory-white-pendant","r-lab-glass-jar"]}
- },
- "cameras":{
-   "setup":{"p":[2.4,2.65,7.1],"t":[0.05,1.72,-0.75],"fov":42,"axis":"front"},
-   "hands":{"p":[0.83,2.66,4.7],"t":[0.0,1.39,0.28],"fov":27,"axis":"front"},
-   "reaction":{"p":[1.35,2.23,5.6],"t":[0,1.91,-0.17],"fov":34,"axis":"front"}
- }
+  "palettes": {
+    "workshop.blue-violet-brass.v1": {
+      "wall": "#565285",
+      "side": "#435185",
+      "floor": "#736786",
+      "wood": "#B17D61",
+      "support": "#533759",
+      "trim": "#303154",
+      "shelf": "#756791",
+      "cabinet": "#397377",
+      "accent": "#CA6669",
+      "sky": "#5EB7F8",
+      "pane": "#82CEFF",
+      "cream": "#DDBF8C"
+    },
+    "workshop.cool-day.v1": {
+      "wall": "#B2D9DF",
+      "side": "#91B9C8",
+      "floor": "#968AB1",
+      "wood": "#DBC1A1",
+      "support": "#52647B",
+      "trim": "#456078",
+      "shelf": "#6F8597",
+      "cabinet": "#487D7F",
+      "accent": "#C95B72",
+      "sky": "#477BD7",
+      "pane": "#9BD8FF",
+      "cream": "#F7D192"
+    },
+    "mine.ochre-steel.v1": {
+      "wall": "#523220",
+      "side": "#613d2d",
+      "floor": "#816349",
+      "wood": "#956137",
+      "support": "#402516",
+      "trim": "#34261f",
+      "shelf": "#784524",
+      "cabinet": "#606567",
+      "accent": "#9b4f30",
+      "sky": "#1c1d29",
+      "pane": "#407b9a",
+      "cream": "#b9a580"
+    }
+  },
+  "lights": {
+    "interior.cold-window-warm-pool.v1": {
+      "sky": "#CCD7FF",
+      "ground": "#7B689F",
+      "ambient": 1.45,
+      "key": "#FFE7C9",
+      "keyIntensity": 2.65,
+      "window": "#A7C9FF",
+      "windowIntensity": 1.5,
+      "windowPos": [
+        -3.2,
+        3.7,
+        -2.1
+      ],
+      "lamp": "#FFB46F",
+      "lampIntensity": 12.4,
+      "lampPos": [
+        1.59,
+        2.84,
+        -1.27
+      ],
+      "shade": true
+    },
+    "interior.daylight.v1": {
+      "sky": "#EFFAFF",
+      "ground": "#98A0B5",
+      "ambient": 1.75,
+      "key": "#EAF5FF",
+      "keyIntensity": 2.5,
+      "window": "#B6DFFF",
+      "windowIntensity": 1.8,
+      "windowPos": [
+        -3.2,
+        3.7,
+        -2.1
+      ],
+      "lamp": "#FFEAC8",
+      "lampIntensity": 0,
+      "lampPos": [
+        1.59,
+        2.84,
+        -1.27
+      ],
+      "shade": false
+    },
+    "mine.lantern-on-pan.v1": {
+      "sky": "#c1d4fa",
+      "ground": "#695262",
+      "ambient": 1.14,
+      "key": "#ffe7c9",
+      "keyIntensity": 1.12,
+      "window": "#96baff",
+      "windowIntensity": 0.18,
+      "windowPos": [
+        -3.2,
+        3.7,
+        -2.1
+      ],
+      "lamp": "#ffcf8a",
+      "lampIntensity": 33,
+      "lampPos": [
+        1.25,
+        3.03,
+        0.86
+      ],
+      "lampTarget": [
+        0,
+        1.24,
+        0.45
+      ],
+      "angle": 0.44,
+      "shade": false
+    }
+  },
+  "sets": {
+    "set.workbench_wall": {
+      "type": "workbench",
+      "foregroundX": 2.78,
+      "wallZ": -3.8,
+      "shelfX": 1.59,
+      "windowX": -2.02,
+      "tableSize": [
+        3.4,
+        1.65
+      ],
+      "contextProps": [
+        "r-mine-wall-lantern",
+        "r-mine-wood-barrel",
+        "r-lab-glass-jar"
+      ]
+    },
+    "set.room_window": {
+      "type": "room",
+      "foregroundX": -2.54,
+      "wallZ": -4.55,
+      "shelfX": -1.55,
+      "windowX": 1.45,
+      "tableSize": [
+        3.18,
+        1.7
+      ],
+      "contextProps": [
+        "r-memory-white-pendant",
+        "r-lab-glass-jar"
+      ]
+    },
+    "set.cave_recess": {
+      "type": "mine",
+      "wallZ": -3.65,
+      "contextProps": [
+        "r-mine-crate-stack",
+        "r-mine-paper-wall-tag"
+      ],
+      "receiver": "r-mine-wood-barrel",
+      "receiverZ": 0.67
+    }
+  },
+  "cameras": {
+    "setup": {
+      "p": [
+        2.4,
+        2.65,
+        7.1
+      ],
+      "t": [
+        0.05,
+        1.72,
+        -0.75
+      ],
+      "fov": 42,
+      "axis": "front"
+    },
+    "hands": {
+      "p": [
+        0.83,
+        2.66,
+        4.7
+      ],
+      "t": [
+        0.0,
+        1.39,
+        0.28
+      ],
+      "fov": 27,
+      "axis": "front"
+    },
+    "reaction": {
+      "p": [
+        1.35,
+        2.23,
+        5.6
+      ],
+      "t": [
+        0,
+        1.91,
+        -0.17
+      ],
+      "fov": 34,
+      "axis": "front"
+    }
+  },
+  "mineCameras": {
+    "setup": {
+      "p": [
+        1.12,
+        2.5,
+        5.3
+      ],
+      "t": [
+        0,
+        1.45,
+        0.18
+      ],
+      "fov": 40
+    },
+    "hands": {
+      "p": [
+        0.25,
+        3.93,
+        1.98
+      ],
+      "t": [
+        0,
+        1.42,
+        0.41
+      ],
+      "fov": 29
+    },
+    "reaction": {
+      "p": [
+        1.08,
+        2.52,
+        4.65
+      ],
+      "t": [
+        0,
+        1.67,
+        0.18
+      ],
+      "fov": 34
+    }
+  },
+  "intents": {
+    "sift-over-bucket": {
+      "set": "set.cave_recess",
+      "palette": "mine.ochre-steel.v1",
+      "lighting": "mine.lantern-on-pan.v1",
+      "reason": "岩木矿道交代地点；盘下有可接砂的桶；矿灯瞄准盘底；略俯近景先看亮粒"
+    },
+    "dry-bench-demo": {
+      "set": "set.workbench_wall",
+      "palette": "workshop.blue-violet-brass.v1",
+      "lighting": "interior.cold-window-warm-pool.v1",
+      "reason": "明确为干盘工作台演示，不套矿洞"
+    },
+    "day-bench-demo": {
+      "set": "set.room_window",
+      "palette": "workshop.cool-day.v1",
+      "lighting": "interior.daylight.v1",
+      "reason": "明确为白天室内光对照"
+    }
+  }
 }
