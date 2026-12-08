@@ -4,7 +4,7 @@ const [source,out,inventoryFile,characterFile]=process.argv.slice(2);
 if(!source||!out||!inventoryFile||!characterFile)throw Error('Expected reviewed mine performance-plan JSON, output filename, asset inventory JSON, and character binding JSON');
 const plan=JSON.parse(fs.readFileSync(source,'utf8'));
 plan.lights.ambient=1.02;plan.lights.key='#fff1dc';plan.lights.lamp='#ffe7c3';plan.lights.wallLantern.color='#ffeccc';
-plan.lights.keyIntensity=1.23;
+plan.lights.keyIntensity=.79;
 plan.lights.wallLantern.intensity=36;
 plan.palette.floor='#987e68';
 plan.palette.wall='#71503a';

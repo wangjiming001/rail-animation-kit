@@ -13,7 +13,7 @@ export function mineWorldContract(p){
   story:{decision:p.appliedShotSkill.id,setupFov:p.cameras.setup.fov},
   prop:{id:p.propId,rimColor:'#99b3c9'},
   space:{id:p.set,actor:p.actorId,actorOrigin:[...p.setConfig.characterFit.position]},
-  environment:{ids:[...p.surroundIds],cratePosition:[-1.53,.55,-2.35],paperPosition:[-2.16,2.40,-2.53]},
+  environment:{ids:[...p.surroundIds],cratePosition:[-1.53,.55,-2.35],paperPosition:[-1.04,2.40,-1.36], layout:{id:'cave.retaining-gallery.v1',retainingWall:[-1.31,-.83,-5.1],roofY:3.62,opening:[1.08,-2.35],lantern:[.06,.008,1.60],keyPosition:[.95,3.78,2.38],keyTarget:[.12,.08,.35]}},
   lighting:{id:p.lightingId,keyIntensity:p.lights.keyIntensity},
   color:{id:p.paletteId,floor:p.palette.floor,grade:'day'},
   continuity:{id:p.actionId,...mineActionDefault},
@@ -24,7 +24,7 @@ export function validateMineContract(p){
  need(key(s?.decision)&&finite(s.setupFov,24,46),'story');
  need(key(prop?.id)&&hex(prop.rimColor),'prop');
  need(key(space?.id)&&key(space.actor)&&vector(space.actorOrigin,-1.5,.7),'space');
- need(Array.isArray(e?.ids)&&e.ids.join(',')==='r-mine-crate-stack,r-mine-paper-wall-tag'&&vector(e.cratePosition,-4,4)&&vector(e.paperPosition,-4,4),'environment');
+ need(Array.isArray(e?.ids)&&e.ids.join(',')==='r-mine-crate-stack,r-mine-paper-wall-tag'&&vector(e.cratePosition,-4,4)&&vector(e.paperPosition,-4,4)&&e.layout?.id==='cave.retaining-gallery.v1'&&vector(e.layout.retainingWall,-7,7)&&e.layout.retainingWall[1]-e.layout.retainingWall[2]>3&&finite(e.layout.roofY,2.5,4.8)&&Array.isArray(e.layout.opening)&&e.layout.opening.length===2&&e.layout.opening.every(x=>finite(x,-7,7))&&vector(e.layout.lantern,-4,4)&&vector(e.layout.keyPosition,-5,5)&&vector(e.layout.keyTarget,-5,5),'environment');
  need(key(l?.id)&&finite(l.keyIntensity,.35,2.4),'lighting');
  need(key(c?.id)&&hex(c.floor)&&['day','golden','night'].includes(c.grade),'color');
  const seq=[u?.restIn,u?.restOut,u?.releaseOut,u?.inspectOut];
@@ -43,6 +43,9 @@ export function verifyMineSkillFrame(p,f){
  need(z.prop?.rimVisible===true&&norm(z.prop.rimColor)===norm(p.prop.rimColor)&&f.assetUse?.panSurface?.id===p.assets.panSurface.id,'prop');
  need(eqV(z.space?.actorOrigin,p.space.actorOrigin)&&z.space.receiverDepth>.4&&z.space.receiverAttached===true,'space');
  need(z.environment?.length===2&&z.environment.every((x,i)=>x.id===p.environment.ids[i]&&x.active&&eqV(x.world,i===0?p.environment.cratePosition:p.environment.paperPosition)),'environment');
+ need(z.layout?.wallPieces>=20&&z.layout?.roofPieces>=10&&z.layout?.portalPieces>=9
+  &&eqV(z.layout.lantern,p.environment.layout.lantern)&&eqV(z.layout.focus,p.environment.layout.keyPosition)
+  &&z.layout.localShadows===true,'environment');
  need(eps(z.lighting?.key,p.lighting.keyIntensity)&&z.lighting.lamp>0&&z.lighting.keyAttached===true,'lighting');
  need(norm(z.color?.floor)===norm(p.color.floor)&&z.color.grade===p.color.grade&&z.color.gradeActive===true,'color');
  const u=p.continuity;

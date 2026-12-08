@@ -1,3 +1,4 @@
+import {buildSiftCave} from "./mine-set";
 import {minerIdentity,validateMinerBinding} from "./mine-character.mjs";
 import {staticFile} from "remotion";
 import {runPov} from './mine-skills/pov.mjs';
@@ -76,11 +77,12 @@ export function buildMine(p:any,tx:Record<string,T.Texture>,execution:any){
  }
  const wz=k.wallZ, mine=k.type==='mine';
  let contact:T.Mesh;
+ let cave:ReturnType<typeof buildSiftCave>|undefined;
  let liveFloor:T.Mesh|undefined, receiverShell:T.Mesh|undefined;
  const environment:T.Mesh[]=[];
  let practical:T.SpotLight|T.PointLight|undefined;
  if(mine){
-  const floor=box(0,-.09,0,13,.17,16,execution.color.floor);liveFloor=floor;
+  const floor=box(0,-.09,0,26,.17,34,execution.color.floor);liveFloor=floor;
   const grit=document.createElement('canvas');grit.width=grit.height=256;
   const ctx=grit.getContext('2d')!;
   let seed=239;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -90,20 +92,7 @@ export function buildMine(p:any,tx:Record<string,T.Texture>,execution:any){
   gritMap.wrapS=gritMap.wrapT=T.RepeatWrapping;gritMap.repeat.set(13,16);gritMap.anisotropy=8;
   (floor.material as T.MeshLambertMaterial).color.set(execution.color.floor);(floor.material as T.MeshLambertMaterial).map=gritMap;
   floor.receiveShadow=true;
-  box(0,2.25,wz,11,4.5,.25,'#221824');
-  for(let i=0;i<10;i++){
-   const x=i*.94-4.8,h=3.70+.36*Math.sin(i*1.03);
-   if(i!==7&&(!k.storyDepth||i<2||i>5)){
-    const rock=mesh(g,new T.DodecahedronGeometry(1,0),lit(i%3===0?c.side:c.wall),x,h/2-.12,wz+(k.storyDepth?-.36:.15));
-    rock.scale.set(1.33,h/2+.96,.77);rock.rotation.set(.11,i*.43,.12*Math.sin(i));
-   }
-  }
-  for(const [x,z] of [[-2.25,-2.75],[2.35,-2.75],[-2.86,-.93],[2.91,-.93]]){
-   box(x,1.73,z,.23,3.46,.36,c.wood);box(x-.06,1.73,z+.188,.038,3.44,.025,c.support);
-  }
-  box(0,3.44,-2.78,5.25,.29,.38,c.support);
-  box(0,3.47,-.97,6.05,.29,.39,c.wood);
-  for(let i=0;i<9;i++)box(-3.64, .22+i*.32,-2.02,.25,.30,2.85,i%2?c.wood:c.support);
+  cave=buildSiftCave(g,execution.environment.layout);
   for(let i=0;i<60;i++){
    const u=((i*37)%67)/67, vv=((i*23)%59)/59;
    const stone=mesh(g,new T.IcosahedronGeometry(.06+.074*u,0),lit(i%3===0?c.support:c.cream),-3.8+7.6*u,.004,-2.45+5.6*vv);
@@ -112,6 +101,7 @@ export function buildMine(p:any,tx:Record<string,T.Texture>,execution:any){
   environment.push(flat(g,'context-0',...execution.environment.cratePosition,1.02,1.10));
   environment.push(flat(g,'context-1',...execution.environment.paperPosition,.26,.43));
   environment.forEach((mesh,i)=>{mesh.userData.railEnvironment=execution.environment.ids[i];});
+  environment[1].rotation.y=Math.PI/2;
   const z=k.receiverZ;
   const barrel=(pts:number[][],mat:T.Material)=>mesh(g,new T.LatheGeometry(pts.map(([r,y])=>new T.Vector2(r,y)),64),mat,0,0,z);
   receiverShell=barrel([[.49,.02],[.59,.23],[.625,.69],[.595,1.108],[.545,1.108],[.546,.74],[.51,.15],[0,.15]],new T.MeshLambertMaterial({color:k.receiverColors[1],side:T.DoubleSide}));
@@ -123,26 +113,16 @@ export function buildMine(p:any,tx:Record<string,T.Texture>,execution:any){
   for(const [r,y] of [[.579,.22],[.628,.72],[.592,1.102]]){
    const ring=mesh(g,new T.TorusGeometry(r,.030,9,56),lit(y>1?c.wood:'#3a3230'),0,y,z);ring.rotation.x=Math.PI/2;
   }
-  // Low crate stack in the downstage depth band; shared geometry, never inserted by a cut.
+  // Low crates are registered in the same world beyond the pan, for the point-of-view shot.
   for(let i=0;i<2;i++){
-   const y=.16+i*.30,zStack=2.76;
-   box(1.10+i*.066,y,zStack,.61-.08*i,.295,.41,'#97724a');
-   for(const x of [.83,1.36])box(x,y,zStack-.213,.050,.296,.032,'#765638');
-   for(const t of [-.072,.064])box(1.10,y+t,zStack-.211,.60,.009,.026,'#6e543b');
+   const y=.2+i*.36,zStack=2.72;
+   box(-.20+i*.085,y,zStack,.79-.08*i,.345,.45,i?'#b79660':'#9b7b50');
+   for(const x of [-.51,.11])box(x,y,zStack-.233,.050,.337,.033,'#795736');
   }
   const water=mesh(g,new T.CircleGeometry(.522,64),new T.MeshPhongMaterial({color:'#345f83',shininess:84}),0,.88,z);
   water.rotation.x=-Math.PI/2;
-  const lxGround=1.02,lzGround=1.11;
-  const lampFoot=mesh(g,new T.CylinderGeometry(.125,.155,.055,16),lit('#55402b'),lxGround,.042,lzGround);lampFoot.castShadow=true;
-  mesh(g,new T.CylinderGeometry(.10,.10,.18,24),new T.MeshBasicMaterial({color:'#fff0b7'}),lxGround,.174,lzGround);
-  mesh(g,new T.CylinderGeometry(.055,.133,.075,18),lit('#66543b'),lxGround,.305,lzGround);
-  for(const [dx,dz] of [[-.10,0],[.10,0],[0,-.1]])box(lxGround+dx,.167,lzGround+dz,.024,.23,.025,'#453829');
   disk(0,.008,z,.0+2.0,'#1e1421',.48,.91);
   contact=disk(0,1.112,z,.51,'#2a1f26',.40,.8);
-  const [lx,ly,lz]=L.lampPos;
-  box(lx,ly+.33,lz,.054,.64,.057,c.support);
-  mesh(g,new T.CylinderGeometry(.10,.19,.12,16),lit('#48342a'),lx,ly+.055,lz);
-  mesh(g,new T.CylinderGeometry(.10,.115,.032,18),new T.MeshBasicMaterial({color:L.lamp}),lx,ly-.011,lz);
  }else{
 
  box(0,-.09,0,13,.17,16,c.floor); box(0,2.25,wz,12,4.5,.18,c.wall);
@@ -188,7 +168,7 @@ export function buildMine(p:any,tx:Record<string,T.Texture>,execution:any){
  box(1.17,1.24,.28,.44,.045,.33,c.cream);
  disk(0,.009,.23,3.8,'#211e37',.35,.87);contact=disk(0,1.114,.59,1.60,'#332139',.54,.54);
  }
- if(mine && k.wallLantern){
+ if(mine && k.wallLantern && !cave){
   const {position,wallZ}=k.wallLantern;
   const [x,y,z]=position, woods=['#95603b','#ab7046','#8b5736','#9c6744'];
   for(let i=0;i<12;i++){
@@ -336,7 +316,7 @@ export function buildMine(p:any,tx:Record<string,T.Texture>,execution:any){
   return palm;
  });
  if(mine){
-  const lamp=new T.SpotLight(L.lamp,L.lampIntensity,7,L.angle,.23,2);practical=lamp;
+  const lamp=new T.SpotLight(L.lamp,Math.min(L.lampIntensity,12),7,L.angle,.23,2);practical=lamp;
   lamp.position.fromArray(L.lampPos);lamp.target.position.fromArray(L.lampTarget);
   g.add(lamp,lamp.target);
  } else {
@@ -347,12 +327,16 @@ export function buildMine(p:any,tx:Record<string,T.Texture>,execution:any){
  const window=new T.DirectionalLight(L.window,L.windowIntensity);window.position.fromArray(L.windowPos);g.add(window);
  g.add(new T.HemisphereLight(L.sky,L.ground,L.ambient));
  const glow=mine?null:disk(1.21,1.115,.33,2.05,'#FFBE6E',L.shade?.28:0,.69);
+ if(cave){
+  for(const src of [actor,prop])src.traverse(o=>{const m=o as T.Mesh;if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
+  if(receiverShell)receiverShell.castShadow=true;
+ }
  const inspect=new T.Group();g.add(inspect);
  const gold=new T.MeshPhongMaterial({color:'#b99a50',shininess:48});
  mesh(inspect,new T.TorusGeometry(.108,.013,10,40),gold,-.043,.157,0);
  const handle=mesh(inspect,new T.CylinderGeometry(.021,.025,.118,12),lit('#634734'),-.020,.041,0);
  handle.rotation.z=.19;
- return {g,actor,pivot,pose,head,headMat,cranial,jacket,neck,prop,grains,nugget,arms,hands,contact,glow,tx,inspect,bowlSurface,capPart,glassRims,liveFloor,receiverShell,environment,practical,key,rim};
+ return {g,actor,pivot,pose,head,headMat,cranial,jacket,neck,prop,grains,nugget,arms,hands,contact,glow,tx,inspect,bowlSurface,capPart,glassRims,liveFloor,receiverShell,environment,practical,key,rim,cave};
 }
 export function poseMine(w:ReturnType<typeof buildMine>,f:number,p:any,cam:T.PerspectiveCamera,outputFrame:number,execution:any){
  const u=execution.continuity;
@@ -448,6 +432,8 @@ export function poseMine(w:ReturnType<typeof buildMine>,f:number,p:any,cam:T.Per
   story:{camera:cam.position.toArray(),fov:cam.fov},
   prop:{rimColor:matColor(w.rim),rimVisible:w.rim.visible&&w.prop.visible},
   space:{actorOrigin:w.actor.position.toArray(),receiverDepth:bounds?bounds.max.z-bounds.min.z:0,receiverAttached:supports?.parent===w.g},
+  layout:w.cave?{wallPieces:w.cave.retaining.children.length,roofPieces:w.cave.roof.children.length,portalPieces:w.cave.portals.children.length,
+   lantern:w.cave.lamp.getWorldPosition(v()).toArray(),focus:w.cave.focus.getWorldPosition(v()).toArray(),localShadows:w.cave.focus.castShadow}:null,
   environment:w.environment.map((m,i)=>({id:m.userData.railEnvironment,world:m.getWorldPosition(v()).toArray(),active:m.visible&&m.parent===w.g&&(m.material as T.MeshLambertMaterial).map===w.tx['context-'+i]})),
   lighting:{key:w.key.intensity,lamp:w.practical?.intensity,keyAttached:w.key.parent===w.g},
   color:{floor:matColor(w.liveFloor)},
