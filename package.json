@@ -11,7 +11,8 @@
     "test": "node --test scripts/story-plan.test.mjs",
     "render": "npm run build && node render-rick-space-study.mjs",
     "qa": "python3 upstream/fahniazz/templates/scripts/short_qa.py",
-    "render:station": "node scripts/render-station.mjs"
+    "render:station": "node scripts/render-station.mjs",
+    "render:rail": "node rail/run.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",

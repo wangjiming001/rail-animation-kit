@@ -1,0 +1,137 @@
+import React,{useMemo,useState,useEffect} from 'react';
+import * as T from 'three';
+import {useThree} from '@react-three/fiber';
+import {ThreeCanvas} from '@remotion/three';
+import {AbsoluteFill,Composition,Html5Audio,Sequence,registerRoot,useCurrentFrame,staticFile,delayRender,continueRender,cancelRender} from 'remotion';
+const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
+const clamp=(x:number)=>Math.max(0,Math.min(1,x));
+const ease=(x:number)=>{const t=clamp(x);return t*t*(3-2*t)};
+const phase=(f:number,a:number,b:number)=>ease((f-a)/(b-a));
+function curve(f:number,k:number[][]){for(let i=1;i<k.length;i++){if(f<=k[i][0]){const [a,y]=k[i-1], [b,z]=k[i]; return y+(z-y)*clamp((f-a)/(b-a))}}return k.at(-1)![1];}
+let promise:Promise<Record<string,T.Texture>>|undefined;
+const textures=(p:any)=>promise??=Promise.all(['body','hero',...Array.from({length:13},(_,i)=>'head-'+i),...p.surroundIds.map((_:any,i:number)=>'context-'+i)].map(async n=>{const t=await new T.TextureLoader().loadAsync(staticFile(n+'.svg'));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return [n,t] as const})).then(v=>Object.fromEntries(v));
+function make(p:any,tx:Record<string,T.Texture>){
+ const g=new T.Group(), c=p.palette, L=p.lights, k=p.setConfig;
+ const lit=(col:string)=>new T.MeshLambertMaterial({color:col});
+ const ink='#2f2738';
+ function mesh(parent:T.Object3D,geo:T.BufferGeometry,mat:T.Material,x=0,y=0,z=0){const o=new T.Mesh(geo,mat);o.position.set(x,y,z);parent.add(o);return o;}
+ function box(x:number,y:number,z:number,w:number,h:number,d:number,col:string,parent:T.Object3D=g){return mesh(parent,new T.BoxGeometry(w,h,d),lit(col),x,y,z);}
+ function flat(parent:T.Object3D,name:string,x:number,y:number,z:number,w:number,h:number,bump=0){
+  const ga=new T.PlaneGeometry(w,h,25,24),a=ga.attributes.position;
+  if(bump)for(let i=0;i<a.count;i++){const xx=a.getX(i),yy=a.getY(i);a.setZ(i,bump*(1-(xx/(w/2))**2)*(1-.25*(yy/(h/2))**2));}ga.computeVertexNormals();
+  return mesh(parent,ga,new T.MeshLambertMaterial({map:tx[name],transparent:false,alphaTest:.32,side:T.DoubleSide}),x,y,z);
+ }
+ function disk(x:number,y:number,z:number,r:number,col:string,opacity:number,sz=.55){
+  const ca=document.createElement('canvas');ca.width=128;ca.height=128;const d=ca.getContext('2d')!,a=d.createRadialGradient(64,64,6,64,64,64);a.addColorStop(0,col);a.addColorStop(1,'transparent');d.fillStyle=a;d.fillRect(0,0,128,128);
+  const o=mesh(g,new T.PlaneGeometry(r,r*sz),new T.MeshBasicMaterial({map:new T.CanvasTexture(ca),opacity,transparent:true,depthWrite:false}),x,y,z);o.rotation.x=-Math.PI/2;return o;
+ }
+ const wz=k.wallZ;
+ box(0,-.09,0,13,.17,16,c.floor); box(0,2.25,wz,12,4.5,.18,c.wall);
+ box(-4.25,2.18,-1.65,.18,4.35,5.6,c.side);
+ box(0,.17,wz+.1,11,.32,.12,c.trim);
+ for(let i=-7;i<=7;i++)box(i*.60,-.001,0,.017,.008,15,c.support);
+ for(let i=-4;i<=7;i++)box(0,.0001,i*.94,9,.004,.016,c.support);
+ // Fixed window and trim occupy the back plane; the rear shelves are set forward of it.
+ const wx=k.windowX,winy=2.84, wzf=wz+.115;
+ box(wx,winy,wzf,2.11,1.79,.15,c.trim);
+ mesh(g,new T.BoxGeometry(1.93,1.58,.03),new T.MeshBasicMaterial({color:c.sky}),wx,winy,wzf+.105);
+ mesh(g,new T.BoxGeometry(1.93,.29,.035),new T.MeshBasicMaterial({color:c.pane}),wx,winy-.56,wzf+.12);
+ for(const z of [-.51,0,.51])box(wx,winy+z,wzf+.146,1.96,.043,.045,c.cream);
+ box(wx,winy,wzf+.147,.068,1.63,.05,c.cream);box(wx,winy-.87,wzf+.16,2.27,.12,.35,c.wood);
+ box(0,4.38,wz+.32,10,.26,.43,c.support);
+ const sx=k.shelfX;
+ box(sx,.57,wz+.50,1.92,1.12,.77,c.cabinet);
+ for(const d of [-.5,.5])box(sx+d,.59,wz+.907,.88,.85,.045,c.shelf);
+ for(const y of [.51,.76])box(sx,y,wz+.945,1.70,.035,.05,c.support);
+ for(const y of [1.39,2.23]){box(sx,y,wz+.40,1.93,.100,.61,c.wood);for(const d of [-.66,.66])box(sx+d,y-.13,wz+.31,.09,.23,.34,c.support);}
+ const bgz=wz+.67;
+ if(k.type==='workbench'){
+  flat(g,'context-0',sx+.54,2.66,bgz+.07,.48,.62);
+  flat(g,'context-1',sx-.54,.59,wz+1.16,.62,1.08);
+  flat(g,'context-2',sx-.44,1.73,bgz,.40,.57);
+ }else{
+  flat(g,'context-0',sx+.50,3.13,bgz,.61,.74);
+  flat(g,'context-1',sx+.39,1.73,bgz,.40,.57);
+ }
+ for(let i=0;i<4;i++)box(sx-.73+i*.19,2.42+i%2*.066,wz+.44,.15,.26+i%2*.13,.18,i%2?c.accent:c.cabinet);
+ box(sx-.06,1.61,wz+.51,.38,.35,.23,c.cream);
+ // Separate near stool, midground bench and far window, without a global blur layer.
+ const fx=k.foregroundX;
+ box(fx,.58,2.13,.85,.11,.62,c.cabinet);
+ for(const dx of [-.29,.29])for(const dz of [-.20,.20])box(fx+dx,.26,2.13+dz,.09,.54,.09,c.support);
+ const tw=k.tableSize[0],td=k.tableSize[1];
+ box(0,1.03,.54,tw,.16,td,c.wood);
+ box(0,.89,.54+td/2-.08,tw-.13,.21,.12,c.support);
+ box(.02,.88,.54-td/2+.10,tw-.13,.11,.12,c.support);
+ for(const dx of [-tw/2+.19,tw/2-.19])for(const dz of [-td/2+.12,td/2-.12])box(dx,.46,.54+dz,.19,.94,.19,c.support);
+ box(-1.22,1.137,.44,.47,.05,.38,c.accent);
+ box(1.18,1.17,.28,.53,.11,.37,c.cabinet);
+ box(1.17,1.24,.28,.44,.045,.33,c.cream);
+ disk(0,.009,.23,3.8,'#211e37',.35,.87);const contact=disk(0,1.114,.59,1.60,'#332139',.54,.54);
+ const actor=new T.Group();actor.position.set(0,0,-.57);g.add(actor);
+ flat(actor,'body',0,1.437,0,1.71,2.88);
+ const head=new T.Group(); actor.add(head);const headMesh=flat(head,'head-0',0,1.437,.042,1.71,2.88,.12);
+ const headMat=headMesh.material as T.MeshLambertMaterial;
+ const prop=new T.Group();prop.scale.setScalar(.77);g.add(prop);
+ const hero=flat(prop,'hero',0,0,0,1.45,1.05,.035);
+ // Mesh accents travel within the bowl; the base outline and coloration remain the original SVG.
+ const grains=Array.from({length:23},(_,i)=>mesh(prop,new T.IcosahedronGeometry(.019+(i%4)*.005,0),lit(['#93887E','#526075','#B09571','#57475C'][i%4]),0,0,.08));
+ const nugget=mesh(prop,new T.DodecahedronGeometry(.082,0),new T.MeshPhongMaterial({color:'#FFC63D',shininess:45,emissive:'#B5660C',emissiveIntensity:.34}),.20,.18,.105);nugget.scale.set(1.16,.75,.69);
+ const arms=[-1,1].map(()=>mesh(g,new T.BufferGeometry(),lit(ink)));
+ const hands=[-1,1].map(()=>mesh(g,new T.SphereGeometry(.063,16,11),lit('#E7C9B2')));
+ const trim=[-1,1].map(()=>mesh(g,new T.SphereGeometry(.072,16,11),lit(ink)));
+ const lamp=new T.PointLight(L.lamp,L.lampIntensity,6,2);lamp.position.fromArray(L.lampPos);g.add(lamp);
+ const key=new T.DirectionalLight(L.key,L.keyIntensity);key.position.set(2.3,4.8,4.6);g.add(key);
+ const window=new T.DirectionalLight(L.window,L.windowIntensity);window.position.fromArray(L.windowPos);g.add(window);
+ g.add(new T.HemisphereLight(L.sky,L.ground,L.ambient));
+ const glow=disk(1.21,1.115,.33,2.05,'#FFBE6E',L.shade?.28:0,.69);
+ return {g,actor,head,headMat,hero,prop,grains,nugget,arms,hands,trim,contact,glow,tx};
+}
+function toFrame(w:ReturnType<typeof make>,f:number,p:any,cam:T.PerspectiveCamera){
+ const e=p.eventFrames, grab=phase(f,e.reach,e.held);
+ const up=phase(f,e.held,e.rock+4), steady=phase(f,e.settle,e.settle+15);
+ const start=e.rock,end=Math.max(start+13,e.settle-5), progress=clamp((f-start)/(end-start));
+ const loop=progress<1?(progress*2)%1:1, source=867+30*loop;
+ const damp=phase(f,start,start+7)*(1-phase(f,end-8,end+4));
+ const px=(curve(source,p.curves.px)-186)*.009*damp;
+ const py=(383-curve(source,p.curves.py))*.006*damp;
+ const tt=curve(source,p.curves.theta)*Math.PI/180*damp;
+ w.prop.position.set(px,1.377+.160*up-.125*steady+py,.61-.27*up);
+ w.prop.rotation.set(-.19+.15*up,.06,tt); w.prop.updateMatrixWorld(true);
+ w.contact.position.x=px;w.contact.position.z=w.prop.position.z; (w.contact.material as T.MeshBasicMaterial).opacity=.56-.36*up;
+ const expected=[v(-.665,.10,.064),v(.665,.10,.064)].map(s=>w.prop.localToWorld(s));
+ const grip=grab>=1;
+ for(let i=0;i<2;i++){
+  const side=i===0?-1:1, sh=v(.355*side,1.56,-.49), rest=v(.54*side,1.28,-.10);
+  const hand=rest.lerp(expected[i],grab), elbow=sh.clone().lerp(hand,.46).add(v(.14*side,-.17,.04));
+  w.arms[i].geometry.dispose();w.arms[i].geometry=new T.TubeGeometry(new T.CatmullRomCurve3([sh,elbow,hand]),12,.024,8,false);
+  w.hands[i].position.copy(hand);w.hands[i].scale.set(.94,.82,.83);w.trim[i].position.copy(hand).add(v(0,0,-.018));w.trim[i].scale.set(.99,.84,.83);
+ }
+ const reveal=phase(f,e.reveal,e.reveal+6);w.nugget.visible=f>=e.reveal;w.nugget.position.set(-.09+.32*reveal,.14+.02*Math.sin(reveal*3),.10);w.nugget.scale.setScalar(.48+.44*reveal);
+ w.nugget.rotation.set(.23,.33,.36*reveal);
+ w.grains.forEach((g,i)=>{const a=i*2.399,rr=(.12+.25*(i%8)/8);g.position.set(.12*Math.sin(loop*6.283)*damp+rr*Math.cos(a)-.08*reveal,.147+rr*.47*Math.sin(a),.075+Math.sin(i+loop*8)*.011*damp);});
+ const focused=phase(f,e.reach,e.held+10),feel=phase(f,e.reveal+6,e.look+8);
+ const idx=Math.min(12,Math.round(6*focused+6*feel));if(w.headMat.map!==w.tx['head-'+idx])w.headMat.map=w.tx['head-'+idx];
+ w.head.position.set(.016*Math.sin(loop*6.283)*damp,-.045*focused-.056*feel,.042*feel);w.head.rotation.y=-.065*focused+.135*feel;
+ const d=p.decisions.find((d:any)=>d.in<=f&&f<d.out);const preset=p.cameras[d.view];
+ const push=phase(f,d.in,d.out-1); cam.position.fromArray(preset.p);cam.position.z-=.14*push;cam.lookAt(v().fromArray(preset.t));cam.fov=preset.fov;cam.updateProjectionMatrix();
+ if(f===0||p.decisions.some((d:any)=>Math.abs(d.in-f)<=1)||[e.held,e.reveal-1,e.reveal,e.look].includes(f))
+ console.log('RAIL_FULL '+JSON.stringify({f,view:d.view,actor:p.actorId,prop:p.propId,action:p.actionId,set:p.set,palette:p.paletteId,lighting:p.lightingId,expression:idx,grip,handGap:w.hands.map((h,i)=>h.position.distanceTo(expected[i])),revealed:w.nugget.visible,pan:w.prop.position.toArray()}));
+}
+function World({p,tx}:any){
+ const {camera,gl,scene}=useThree(),f=useCurrentFrame();const w=useMemo(()=>make(p,tx),[p,tx]);
+ gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.02;
+ scene.background=new T.Color(p.palette.wall);
+ toFrame(w,f,p,camera as T.PerspectiveCamera);
+ return <primitive object={w.g}/>;
+}
+function Shot({plan:p}:any){
+ const f=useCurrentFrame(),[tx,set]=useState<Record<string,T.Texture>|null>(null),[h]=useState(()=>delayRender('assets and expressions'));
+ useEffect(()=>{textures(p).then(x=>{set(x);continueRender(h)}).catch(cancelRender);},[p,h]);
+ const line=p.voices.find((x:any)=>f>=x.start&&f<x.start+x.frames);
+ return <AbsoluteFill>{tx?<ThreeCanvas width={540} height={960} gl={{antialias:true,preserveDrawingBuffer:true}} camera={{near:.08,far:60}}><World p={p} tx={tx}/></ThreeCanvas>:null}
+ {p.voices.map((x:any,i:number)=><Sequence key={i} from={x.start} durationInFrames={x.frames} layout="none"><Html5Audio src={staticFile('voice-'+i+'.wav')} volume={.88}/></Sequence>)}
+ {p.sounds.map((x:any)=><Sequence key={x.id} from={x.frame} durationInFrames={4} layout="none"><Html5Audio src={staticFile(x.id+'.wav')} volume={.68}/></Sequence>)}
+ {line?<div style={{position:'absolute',bottom:81,left:24,right:24,textAlign:'center',fontFamily:'Noto Sans CJK SC,sans-serif',fontSize:25,fontWeight:700,color:'#FFF9F2'}}><span style={{padding:'6px 12px',background:'rgba(25,24,41,.88)',borderRadius:8}}>{line.text}</span></div>:null}</AbsoluteFill>
+}
+registerRoot(()=> <Composition id="RailFull" width={540} height={960} fps={24} durationInFrames={240} component={Shot} defaultProps={{plan:null}} calculateMetadata={({props})=>({durationInFrames:props.plan?.frames??240})}/>);

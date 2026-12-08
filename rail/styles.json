@@ -1,0 +1,19 @@
+{
+ "palettes": {
+   "workshop.blue-violet-brass.v1": {"wall":"#565285","side":"#435185","floor":"#736786","wood":"#B17D61","support":"#533759","trim":"#303154","shelf":"#756791","cabinet":"#397377","accent":"#CA6669","sky":"#5EB7F8","pane":"#82CEFF","cream":"#DDBF8C"},
+   "workshop.cool-day.v1": {"wall":"#B2D9DF","side":"#91B9C8","floor":"#968AB1","wood":"#DBC1A1","support":"#52647B","trim":"#456078","shelf":"#6F8597","cabinet":"#487D7F","accent":"#C95B72","sky":"#477BD7","pane":"#9BD8FF","cream":"#F7D192"}
+ },
+ "lights": {
+   "interior.cold-window-warm-pool.v1":{"sky":"#CCD7FF","ground":"#7B689F","ambient":1.45,"key":"#FFE7C9","keyIntensity":2.65,"window":"#A7C9FF","windowIntensity":1.5,"windowPos":[-3.2,3.7,-2.1],"lamp":"#FFB46F","lampIntensity":12.4,"lampPos":[1.59,2.84,-1.27],"shade":true},
+   "interior.daylight.v1":{"sky":"#EFFAFF","ground":"#98A0B5","ambient":1.75,"key":"#EAF5FF","keyIntensity":2.5,"window":"#B6DFFF","windowIntensity":1.8,"windowPos":[-3.2,3.7,-2.1],"lamp":"#FFEAC8","lampIntensity":0,"lampPos":[1.59,2.84,-1.27],"shade":false}
+ },
+ "sets":{
+   "set.workbench_wall":{"type":"workbench","foregroundX":2.78,"wallZ":-3.8,"shelfX":1.59,"windowX":-2.02,"tableSize":[3.4,1.65],"contextProps":["r-mine-wall-lantern","r-mine-wood-barrel","r-lab-glass-jar"]},
+   "set.room_window":{"type":"room","foregroundX":-2.54,"wallZ":-4.55,"shelfX":-1.55,"windowX":1.45,"tableSize":[3.18,1.7],"contextProps":["r-memory-white-pendant","r-lab-glass-jar"]}
+ },
+ "cameras":{
+   "setup":{"p":[2.4,2.65,7.1],"t":[0.05,1.72,-0.75],"fov":42,"axis":"front"},
+   "hands":{"p":[0.83,2.66,4.7],"t":[0.0,1.39,0.28],"fov":27,"axis":"front"},
+   "reaction":{"p":[1.35,2.23,5.6],"t":[0,1.91,-0.17],"fov":34,"axis":"front"}
+ }
+}
