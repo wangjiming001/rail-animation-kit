@@ -103,6 +103,7 @@ export class Pen {
   /** [angle, cx, cy] rotation about (cx, cy), optional post-translation [.., dx, dy] */
   rot: number[] | null = null;
   faceAnchor?: readonly [number, number, number, number];
+  hoseAnchor?: readonly [number, number, number, number];
   constructor(g: CanvasRenderingContext2D) { this.g = g; }
   P(x: number, y: number): P2 {
     if (!this.rot) return [x, y];
@@ -1311,6 +1312,7 @@ const heldProp = (p: Pen, prop: string, hx: number, hy: number, u: number) => {
     p.stroke([[hx, hy], [hx - 10 * u, hy - 30 * u]], 2.4 * u, "#3a3a44");
     p.ell(hx + 2 * u, hy + 4 * u, 8 * u, 8 * u, "#c9ccd2", 2 * u);
   } else if (prop === "hose") { // the free end of a red rubber hose with a brass coupling, the tube hanging down
+    p.hoseAnchor = [...p.P(hx, hy - 12*u), 14*u, 22*u];
     const tube: P2[] = [[hx, hy], [hx - 6 * u, hy + 30 * u], [hx - 16 * u, hy + 62 * u], [hx - 10 * u, hy + 96 * u]];
     p.stroke(tube, 13 * u, INK);
     p.stroke(tube, 8.5 * u, "#c8322e");

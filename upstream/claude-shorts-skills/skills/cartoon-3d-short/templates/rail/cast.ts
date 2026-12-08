@@ -22,8 +22,8 @@ import { faceRelightUniforms, type FaceAnchor } from "./face-relight";
 import { getInputProps } from "remotion";
 
 // ---------------- canvas pool ----------------
-type Entry = { cv: HTMLCanvasElement; tex: THREE.CanvasTexture; w: number; h: number; faceAnchor?: FaceAnchor };
-export type Req = { key: string; w: number; h: number; k: number; draw: (p: Pen) => void; tex?: THREE.CanvasTexture; faceAnchor?: FaceAnchor };
+type Entry = { cv: HTMLCanvasElement; tex: THREE.CanvasTexture; w: number; h: number; faceAnchor?: FaceAnchor; hoseAnchor?: FaceAnchor };
+export type Req = { key: string; w: number; h: number; k: number; draw: (p: Pen) => void; tex?: THREE.CanvasTexture; faceAnchor?: FaceAnchor; hoseAnchor?: FaceAnchor };
 const makeEntry = (w: number, h: number): Entry => {
   const cv = document.createElement("canvas");
   cv.width = w; cv.height = h;
@@ -51,11 +51,11 @@ export class Pool {
         e = i >= 0 ? this.free.splice(i, 1)[0] : makeEntry(r.w, r.h);
         const g = e.cv.getContext("2d")!;
         g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, e.w, e.h); g.setTransform(r.k, 0, 0, r.k, 0, 0);
-        const pen = new Pen(g); r.draw(pen); e.faceAnchor = pen.faceAnchor;
+        const pen = new Pen(g); r.draw(pen); e.faceAnchor = pen.faceAnchor; e.hoseAnchor = pen.hoseAnchor;
         e.tex.needsUpdate = true;
         this.live.set(key, e);
       }
-      for (const r of rs) { r.tex = e.tex; r.faceAnchor = e.faceAnchor; }
+      for (const r of rs) { r.tex = e.tex; r.faceAnchor = e.faceAnchor; r.hoseAnchor = e.hoseAnchor; }
     }
     this.reqs = [];
   }

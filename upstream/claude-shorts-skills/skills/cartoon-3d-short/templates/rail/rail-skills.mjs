@@ -3,6 +3,7 @@ import {mineWorldContract,validateMineContract} from "./mine-seven.mjs";
 import {validateMinerBinding} from "./mine-character.mjs";
 import {minePanSurface,resolveAsset,sameAsset} from "./asset-policy.mjs";
 /** The original Rail world and cut timeline are still the executors. This registry only binds supported native assets. */
+import {SUBJECT_TAKE} from "./subject-camera.mjs";
 const profile = 'r.workshop.hose-cause.v1';
 export const seven = ['story','prop','space','environment','lighting','color','continuity'];
 const sane = (n,a,b) => Number.isFinite(n)&&n>=a&&n<=b;
@@ -10,7 +11,7 @@ export function compileRailSkills(brief) {
  if(brief?.intent==="sift-over-bucket")return validateMine(compileMine(brief));
  if(typeof brief?.narration!=='string'||!brief.narration.trim()||brief.intent!=='show-workshop-hose-test')
   throw Error('原 Rail 底座未适配此剧情；不代换场景或动作');
- return {schema:1,id:profile,narration:brief.narration,shot:'george',story:{event:'HOSE_UP',move:'on-evidence-push',push:.12,lean:-4},
+ return {schema:1,id:profile,narration:brief.narration,shot:'george',story:{event:'HOSE_UP',move:SUBJECT_TAKE,push:.12,lean:-4},
   prop:{id:'hose',hold:'native-hand'},space:{set:'shop',actor:'george',offsetX:.08},
   environment:{foreground:'clear-at-contact'},lighting:{native:'day',keyScale:1.10,ambientScale:.88},
   color:{native:'day',saturation:.96},continuity:{axis:'preserve-native-axis',state:'keep-native-world'}};
@@ -18,7 +19,7 @@ export function compileRailSkills(brief) {
 export function validateRailSkills(p) {
  if(p?.shot==="mine-sift")return validateMine(p);
  if(p?.schema!==1||p.id!==profile||p.shot!=='george'||!seven.every(k=>p[k]))throw Error('缺少已适配的七项生产参数，原 Rail 不出片');
- if(p.story.event!=='HOSE_UP'||p.story.move!=='on-evidence-push'||!sane(p.story.push,.02,.20)||!sane(p.story.lean,-9,0))throw Error('剧情和机位未绑定可执行事件');
+ if(p.story.event!=='HOSE_UP'||!['on-evidence-push',SUBJECT_TAKE].includes(p.story.move)||!sane(p.story.push,.02,.20)||!sane(p.story.lean,-9,0))throw Error('剧情和机位未绑定可执行事件');
  if(p.prop.id!=='hose'||p.prop.hold!=='native-hand')throw Error('原世界没有本场道具与手的绑定');
  if(p.space.set!=='shop'||p.space.actor!=='george'||!sane(p.space.offsetX,-.17,.17))throw Error('本场人物、地面与工作间不匹配');
  if(p.environment.foreground!=='clear-at-contact')throw Error('操作证据会被环境前景遮挡');

@@ -8,7 +8,7 @@
     "check": "npm run build && node render-rick-space-study.mjs --check",
     "script": "node scripts/story-pipeline.mjs script",
     "director": "node scripts/story-pipeline.mjs director",
-    "test": "node --test scripts/story-plan.test.mjs",
+    "test": "node --test scripts/story-plan.test.mjs scripts/subject-camera.test.mjs",
     "render": "node scripts/render-rail-native.mjs",
     "render:legacy-space": "npm run build && node render-rick-space-study.mjs",
     "qa": "python3 upstream/fahniazz/templates/scripts/short_qa.py",

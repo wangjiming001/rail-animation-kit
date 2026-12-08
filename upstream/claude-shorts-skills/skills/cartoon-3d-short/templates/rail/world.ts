@@ -2,6 +2,7 @@
 // cast. update(id, f, camera) poses everything for shot `id` at frame f (a pure function of id + f).
 import * as THREE from "three";
 import {buildMine,poseMine} from "./mine-world";
+import {storyCamera,verifySubjectFrame,SUBJECT_TAKE,TAKE_ID} from "./subject-camera.mjs";
 import {skillFor} from "./rail-skill-input";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { staticFile, getInputProps } from "remotion";
@@ -11,14 +12,22 @@ import { Pen } from "./toon";
 import { LIGHTS, LOOK, LightPreset, LightName } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
-import { Pool, Actor, Fx, stage, ghostBegin, ghostEnd, GHOST_LAG } from "./cast";
+import { Pool, Actor, Fx, SU, stage, type Place, ghostBegin, ghostEnd, GHOST_LAG } from "./cast";
 import { buildRail, Parts } from "./rail";
 import type { Consist } from "./rolling";
-import { collide, groundAt, zfightReport, propReport } from "./solids";
-import { FPS, SHOTS, SH, camAt, FOREGROUND, ShotDef, smooth, clamp01, freightX, testX, shopTrainX, brakeAt, CRANK, PULL, LEVER1, PUMP, CUT, FLIP, HOLDS, HALT, CLAMP, POOL, HOSE_UP } from "./story";
+import { collide, groundAt, zfightReport, propReport, SOLIDS } from "./solids";
+import { FPS, SHOTS, SH, camAt, FOREGROUND, ShotDef, smooth, clamp01, freightX, testX, shopTrainX, brakeAt, CRANK, PULL, LEVER1, PUMP, CUT, FLIP, HOLDS, HALT, CLAMP, POOL, HOSE_UP, BLOW } from "./story";
 import { O } from "./layout";
 
 // ---------------- assets ----------------
+type CardMark=readonly [number,number,number,number];
+function cardMarks(p:Place,cam:THREE.PerspectiveCamera,face:CardMark,hose:CardMark){
+ const yaw=p.yaw??Math.atan2(cam.position.x-p.x,cam.position.z-p.z), sc=p.scale??1;
+ const transform=new THREE.Matrix4().compose(V(p.x,p.y,p.z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,yaw,p.roll??0,"YXZ")),V(p.mirror?-sc:sc,sc*(p.sy??1),sc));
+ const point=(x:number,y:number)=>V((x-300)*SU,(975-y)*SU,0).applyMatrix4(transform);
+ const box=([x,y,rx,ry]:CardMark,k=1)=>[point(x-rx*k,y-ry*k),point(x+rx*k,y-ry*k),point(x-rx*k,y+ry*k),point(x+rx*k,y+ry*k)];
+ return {face:box(face,1.07),prop:box(hose),relation:[...box(face,1.07),...box(hose),point(190,842),point(396,842)]};
+}
 /** Kenney CC0 models copied into public/diedontime/kenney/<kit>/ (<ASSETS_DIR> tools/use_assets.py) */
 const KENNEY = ["furniture-kit/chairDesk", "furniture-kit/bookcaseClosedWide", "furniture-kit/pottedPlant", "furniture-kit/lampRoundTable", "city-kit-industrial/chimney-large"];
 let kitP: Promise<Kit> | null = null;
@@ -158,6 +167,7 @@ export class World {
     return v;
   }
 
+  private cameraProbe?: CanvasRenderingContext2D;
   private actor(i: number) { while (this.actors.length <= i) this.actors.push(new Actor(this.root)); return this.actors[i]; }
   private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
 
@@ -177,6 +187,23 @@ export class World {
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);
     cam.fov = c.fov; cam.near = 0.15; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);
+    const newTake=policy?.story.move===SUBJECT_TAKE;
+    let take:ReturnType<typeof storyCamera>|undefined;
+    if(newTake){
+      const probe=stage(id,t,{pos:cam.position,right:V(0,0,0).setFromMatrixColumn(cam.matrixWorld,0),sun:this.shotSun(id,s,L),fov:cam.fov}).places.find(p=>p.railPose?.role===policy.space.actor);
+      if(!probe)throw Error("找不到该镜的人物");
+      this.cameraProbe??=document.createElement("canvas").getContext("2d")!;
+      const pen=new Pen(this.cameraProbe);
+      probe.draw(pen);
+      if(!pen.faceAnchor||!pen.hoseAnchor)throw Error("缺少脸和道具的实际跟拍点");
+      const bounds=cardMarks(probe,cam,pen.faceAnchor,pen.hoseAnchor);
+      // Keep the original axis; new distance and aim come from subject points.
+      const from=new THREE.Vector3().subVectors(focus,cam.position).normalize();
+      // A stable framing direction preserves the axis; lerping the aim supplies the move.
+      const view=V(from.x*.40,-.055,Math.sign(from.z)||-1).normalize();
+      take=storyCamera({frame:f,cue:HOSE_UP,release:BLOW,view,...bounds,aspect:cam.aspect});
+      cam.position.copy(take.pos);cam.lookAt(take.look);cam.fov=take.fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();
+    }
     cam.layers.enable(NOINK);
     // ---- light rig: camera-relative sun frozen per shot, two-tone uniforms, shadow fit ----
     const sunDir = this.shotSun(id, s, L);
@@ -279,12 +306,13 @@ export class World {
     const st = stage(id, t, ci);
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     let ai = 0;
+    let subjectActor: {actor:Actor; place:Place}|undefined;
     let nativePose: (typeof st.places)[number]["railPose"];
     for (const p of st.places) {
       const sc2 = p.scale ?? 1;
       if (!this.frustum.intersectsSphere(this.sph.set(this.v.set(p.x, p.y + 1.1 * sc2, p.z), 3.5))) continue;
       const a = this.actor(ai++);
-      if(policy&&p.railPose?.role===policy.space.actor)nativePose=p.railPose;
+      if(policy&&p.railPose?.role===policy.space.actor){nativePose=p.railPose;subjectActor={actor:a,place:p};}
       const [w, h, k] = p.size ?? [300, 500, 0.5];
       a.r = this.pool.req(p.key, w, h, k, p.draw);
       a.mesh.visible = true;
@@ -294,10 +322,6 @@ export class World {
       a.mesh.castShadow = L.actorShadow;
     }
     for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;
-    if(policy)console.log("RAIL_NATIVE "+JSON.stringify({frame:f,shot:id,set,prop:policy.prop.id,actor:policy.space.actor,
-      push,act:f>=HOSE_UP?"contact":"prepare",light:this.sun.intensity,ambient:this.hemi.intensity,sat:TONE.uSat.value,
-      foreground:!(policy.environment.foreground==="clear-at-contact"&&f>=HOSE_UP),actors:st.places.length,continuity:policy.continuity.state,
-      camera:cam.position.toArray(),actualPose:nativePose,foregroundActual:this.fgs.filter(x=>x.o.visible).length}));
     // framing check (inputProps { frameCheck: true }): each character's card box projected to the screen, reported when
     // it is cut by a side or the top of the frame, or stands near a side (scripts/frame_check.mjs collects these lines)
     if ((getInputProps() as { frameCheck?: boolean }).frameCheck) {
@@ -363,6 +387,18 @@ export class World {
     this.pool.flush();
     for (let i = 0; i < ai; i++) this.actors[i].bind();
     for (let i = 0; i < fi; i++) this.fxs[i].bind();
+    let cameraSkill;
+    if(take){
+      const r=subjectActor?.actor.r;
+      if(!r?.faceAnchor||!r.hoseAnchor)throw Error("成片人物没有脸和软管绑定");
+      const boxes=cardMarks(subjectActor!.place,cam,r.faceAnchor,r.hoseAnchor);
+      const projection=verifySubjectFrame(cam,boxes,SOLIDS);
+      cameraSkill={id:TAKE_ID,phase:take.stage,view:take.look.toArray(),...projection};
+    }
+    if(policy)console.log("RAIL_NATIVE "+JSON.stringify({frame:f,shot:id,set,prop:policy.prop.id,actor:policy.space.actor,
+      push,act:f>=HOSE_UP?"contact":"prepare",light:this.sun.intensity,ambient:this.hemi.intensity,sat:TONE.uSat.value,
+      foreground:!(policy.environment.foreground==="clear-at-contact"&&f>=HOSE_UP),actors:st.places.length,continuity:policy.continuity.state,
+      camera:cam.position.toArray(),actualPose:nativePose,cameraSkill,foregroundActual:this.fgs.filter(x=>x.o.visible).length}));
     return focus;
   }
 }
