@@ -18,10 +18,12 @@ const onGround = (x: number, y: number, z: number) => (y < 0.3 && y > -0.5 ? Mat
 import type { LightName } from "./lights";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
+import { faceRelightUniforms, type FaceAnchor } from "./face-relight";
+import { getInputProps } from "remotion";
 
 // ---------------- canvas pool ----------------
-type Entry = { cv: HTMLCanvasElement; tex: THREE.CanvasTexture; w: number; h: number };
-export type Req = { key: string; w: number; h: number; k: number; draw: (p: Pen) => void; tex?: THREE.CanvasTexture };
+type Entry = { cv: HTMLCanvasElement; tex: THREE.CanvasTexture; w: number; h: number; faceAnchor?: FaceAnchor };
+export type Req = { key: string; w: number; h: number; k: number; draw: (p: Pen) => void; tex?: THREE.CanvasTexture; faceAnchor?: FaceAnchor };
 const makeEntry = (w: number, h: number): Entry => {
   const cv = document.createElement("canvas");
   cv.width = w; cv.height = h;
@@ -49,11 +51,11 @@ export class Pool {
         e = i >= 0 ? this.free.splice(i, 1)[0] : makeEntry(r.w, r.h);
         const g = e.cv.getContext("2d")!;
         g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, e.w, e.h); g.setTransform(r.k, 0, 0, r.k, 0, 0);
-        r.draw(new Pen(g));
+        const pen = new Pen(g); r.draw(pen); e.faceAnchor = pen.faceAnchor;
         e.tex.needsUpdate = true;
         this.live.set(key, e);
       }
-      for (const r of rs) r.tex = e.tex;
+      for (const r of rs) { r.tex = e.tex; r.faceAnchor = e.faceAnchor; }
     }
     this.reqs = [];
   }
@@ -68,8 +70,9 @@ const ROOTS = new Set<THREE.Object3D>();
 
 export class Actor {
   mesh: THREE.Mesh; mat: THREE.MeshLambertMaterial; dmat: THREE.MeshDepthMaterial; r: Req | null = null;
+  private face = faceRelightUniforms((getInputProps() as {faceRelight?: boolean}).faceRelight === true);
   constructor(parent: THREE.Object3D, geo: THREE.BufferGeometry = BODY) {
-    this.mat = cardShade(new THREE.MeshLambertMaterial({ map: blank, alphaTest: 0.5, side: THREE.DoubleSide }));
+    this.mat = cardShade(new THREE.MeshLambertMaterial({ map: blank, alphaTest: 0.5, side: THREE.DoubleSide }), this.face);
     this.mat.alphaToCoverage = false;
     this.dmat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: blank, alphaTest: 0.5, side: THREE.DoubleSide });
     this.mesh = new THREE.Mesh(geo, this.mat);
@@ -80,7 +83,7 @@ export class Actor {
     parent.add(this.mesh);
     ROOTS.add(parent);
   }
-  bind() { const t = this.r?.tex; if (t) { this.mat.map = t; this.dmat.map = t; } }
+  bind() { const t = this.r?.tex; if (t) { this.mat.map = t; this.dmat.map = t; const f = this.r?.faceAnchor; this.face.uFaceAnchor.value.set(f ? f[0]/600 : 0, f ? 1-f[1]/1000 : 0, f ? f[2]/600 : 0, f ? f[3]/1000 : 0); } }
 }
 /** unlit effect card: hard cut-out (ink drawings), soft see-through (glow, dust) or a multiply ground blob */
 export class Fx {

@@ -11,7 +11,7 @@ import path from "node:path";
 import { execSync } from "node:child_process";
 const TMP = process.env.REMOTION_TMP || (await import("node:os")).tmpdir();
 fs.mkdirSync(TMP, { recursive: true }); process.env.TEMP = process.env.TMP = TMP;
-const generated=railSkills();
+const generated = {...railSkills(), ...(process.argv.includes("--face-relight") ? {faceRelight:true} : {})};
 const { bundle } = await import("@remotion/bundler");
 const { renderMedia, selectComposition } = await import("@remotion/renderer");
 

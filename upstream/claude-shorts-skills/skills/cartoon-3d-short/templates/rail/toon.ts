@@ -102,6 +102,7 @@ export class Pen {
   ol = 12;
   /** [angle, cx, cy] rotation about (cx, cy), optional post-translation [.., dx, dy] */
   rot: number[] | null = null;
+  faceAnchor?: readonly [number, number, number, number];
   constructor(g: CanvasRenderingContext2D) { this.g = g; }
   P(x: number, y: number): P2 {
     if (!this.rot) return [x, y];
@@ -224,6 +225,7 @@ const taper = (p: Pen, a: P2, b: P2, wa: number, wb: number, col = INK) => {
  *  slid toward the light and blurred, so the terminator follows the head's own lumps) and a soft highlight high on the
  *  lit side. Blur is in device px, so it is scaled by the current canvas scale. */
 const headPaint = (p: Pen, hp: P2[], H: Blob, cx: number, cy: number, skin: string, light: number) => {
+  p.faceAnchor = [...p.P(cx, cy), H.a, H.b];
   // HEAD v3: flat light skin with a soft grey-pink rim just inside the outline (wider low and on the shadow side)
   const g = p.g, m = g.getTransform(), sc = Math.hypot(m.a, m.b), dx = Math.cos(light), dy = Math.sin(light);
   p.poly(hp, mul(skin, SH_RIM), 0);

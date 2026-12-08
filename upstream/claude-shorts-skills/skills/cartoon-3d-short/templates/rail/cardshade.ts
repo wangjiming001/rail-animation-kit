@@ -8,6 +8,7 @@
 // (lighting.md 9.1 note: golden ~[1, .88, .76], day ~[1, .97, .96] for peach skin).
 import * as THREE from "three";
 import { LFB, CHAR } from "./shade";
+import { FACE_RAIL_DECL, FACE_RAIL_SHADER, faceRelightUniforms } from "./face-relight";
 
 export const GRAD_K = 5.5;   // head: preset charGrad x5.5, capped at .4 linear: ~14 % on screen after the grade /
                              // tone-map highlight roll-off (faces sit at ~.96 there; review round 2)
@@ -54,6 +55,7 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     outgoingLight += vec3( 0.95, 0.52, 0.16 ) * rim;
   }
   #endif
+${FACE_RAIL_SHADER}
 }
 #endif
 `;
@@ -64,16 +66,19 @@ const DECL = "#include <common>\nuniform vec3 uCharTint; uniform float uCharShad
 export const CARD_K = { uGradK: { value: GRAD_K }, uGradKB: { value: GRAD_KB }, uTintK: { value: TINT_K }, uNorm: { value: 0.7 }, uGain: { value: 1.03 }, uPx: { value: 0.5 } }; // uPx = render height / 1920 (set per draw in cast.ts)
 
 /** MeshLambertMaterial -> lit card: no emissive, scene tint, bright floor, side gradient toward the sun. */
-export function cardShade(m: THREE.MeshLambertMaterial) {
+export function cardShade(m: THREE.MeshLambertMaterial, face = faceRelightUniforms(false)) {
   m.emissive.set(0x000000); m.emissiveIntensity = 0; m.emissiveMap = null;
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, CHAR, CARD_K);
+    Object.assign(sh.uniforms, CHAR, CARD_K, face);
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vRailCardPoint;")
+      .replace("#include <project_vertex>", "#include <project_vertex>\nvRailCardPoint = mvPosition.xyz;");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", DECL)
+      .replace("#include <common>", DECL + "\n" + FACE_RAIL_DECL)
       .replace("#include <lights_fragment_begin>", "float sunVis = 1.0;\n" + LFB)
       .replace("vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;", CARD);
   };
-  m.customProgramCacheKey = () => "card9";
+  m.customProgramCacheKey = () => "card9-faceRelight1";
   return m;
 }
 
