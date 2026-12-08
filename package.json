@@ -12,7 +12,8 @@
     "render": "npm run build && node render-rick-space-study.mjs",
     "qa": "python3 upstream/fahniazz/templates/scripts/short_qa.py",
     "render:station": "node scripts/render-station.mjs",
-    "render:rail": "node rail/run.mjs"
+    "render:rail": "node rail/run.mjs",
+    "render:rail:depth": "node rail/render-light-depth.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",
