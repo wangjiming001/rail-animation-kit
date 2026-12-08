@@ -1,3 +1,4 @@
+import {railSkills,railWebpack} from "./rail-skills-input.mjs";
 // Final render behind the FX gate (cartoon-3d-short SKILL.md, "Pre-render QA gate").
 // usage: node scripts/render_final.mjs <Composition> <out.mp4> <gateDir> [--range 0-149] [--check 100] [--concurrency n] (a big world: n=2-3, else D3D 0x8007000e)
 //   - refuses to start unless <gateDir>/fx_gate.md is ALL GREEN
@@ -14,6 +15,8 @@ fs.mkdirSync(TMP, { recursive: true }); process.env.TEMP = process.env.TMP = TMP
 const { bundle } = await import("@remotion/bundler");
 const { renderMedia, selectComposition } = await import("@remotion/renderer");
 
+const generated=railSkills();
+if(generated.railSkills)throw Error("原 Rail 七项接线目前只适配工作间单镜试验；未通过整片审核，不允许正式成片");
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const [comp, out, gateDir] = args;
@@ -38,12 +41,12 @@ const CHROME_CANDIDATES = [
 const browserExecutable = process.env.CHROME_PATH || CHROME_CANDIDATES.find((p) => fs.existsSync(p)) || null;
 const chromiumOptions = { gl: process.env.REMOTION_GL || "angle" };
 const PYTHON = process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
-const serveUrl = await bundle({ entryPoint: path.resolve(process.env.BRIDGE_ENTRY || "src/index.ts"), publicDir: path.resolve("public") });
-const composition = await selectComposition({ serveUrl, id: comp, browserExecutable, chromiumOptions });
+const serveUrl = await bundle({ entryPoint: path.resolve(process.env.BRIDGE_ENTRY || "src/index.ts"), publicDir: path.resolve("public"), ...(generated.railSkills ? {webpackOverride:railWebpack} : {}) });
+const composition = await selectComposition({ serveUrl, id: comp, inputProps: generated, browserExecutable, chromiumOptions });
 const logs = new Set();
 let last = -1;
 const scale = Number(opt("--scale", "1.3333333333333333"));
-  await renderMedia({ composition, serveUrl, codec: "h264", crf: 16, scale, outputLocation: out,
+  await renderMedia({ composition, serveUrl, inputProps: generated, codec: "h264", crf: 16, scale, outputLocation: out,
   browserExecutable, chromiumOptions, timeoutInMilliseconds: 300000, ...(range ? { frameRange: range } : {}),
   ...(opt("--concurrency", null) ? { concurrency: Number(opt("--concurrency", null)) } : {}),
   onBrowserLog: (l) => { if (l.text.includes("[FX]")) logs.add(l.text.trim().replace(/ \(.*\)$/, "")); },

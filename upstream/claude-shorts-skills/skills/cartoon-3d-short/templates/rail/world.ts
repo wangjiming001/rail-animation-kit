@@ -1,6 +1,7 @@
 // The whole short as one three.js scene: sky (day / golden / night), sun or moon, clouds, the sets (larkport.ts) and the
 // cast. update(id, f, camera) poses everything for shot `id` at frame f (a pure function of id + f).
 import * as THREE from "three";
+import {skillFor} from "./rail-skill-input";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { staticFile, getInputProps } from "remotion";
 import { V, Kit, Ray, kitClone, lam } from "./build";
@@ -13,7 +14,7 @@ import { Pool, Actor, Fx, stage, ghostBegin, ghostEnd, GHOST_LAG } from "./cast"
 import { buildRail, Parts } from "./rail";
 import type { Consist } from "./rolling";
 import { collide, groundAt, zfightReport, propReport } from "./solids";
-import { FPS, SHOTS, SH, camAt, FOREGROUND, ShotDef, smooth, clamp01, freightX, testX, shopTrainX, brakeAt, CRANK, PULL, LEVER1, PUMP, CUT, FLIP, HOLDS, HALT, CLAMP, POOL } from "./story";
+import { FPS, SHOTS, SH, camAt, FOREGROUND, ShotDef, smooth, clamp01, freightX, testX, shopTrainX, brakeAt, CRANK, PULL, LEVER1, PUMP, CUT, FLIP, HOLDS, HALT, CLAMP, POOL, HOSE_UP } from "./story";
 import { O } from "./layout";
 
 // ---------------- assets ----------------
@@ -159,15 +160,18 @@ export class World {
 
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
     const t = f / FPS, s = SHOTS[id - 1], L = LIGHTS[s.light], K = LOOK[s.light], night = s.light === "night";
+    const policy=skillFor(id,SH.george);
     const c = camAt(id, f);
+    const push=policy?policy.story.push*smooth(clamp01((f-HOSE_UP)/10)):0;
+    if(push)c.pos=[c.pos[0]+(c.look[0]-c.pos[0])*push,c.pos[1]+(c.look[1]-c.pos[1])*push,c.pos[2]+(c.look[2]-c.pos[2])*push];
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);
     cam.fov = c.fov; cam.near = 0.15; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);
     cam.layers.enable(NOINK);
     // ---- light rig: camera-relative sun frozen per shot, two-tone uniforms, shadow fit ----
     const sunDir = this.shotSun(id, s, L);
-    this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
-    this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
+    this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI*(policy?.lighting.ambientScale??1);
+    this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI*(policy?.lighting.keyScale??1);
     let Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, 10, 95);
     if (s.light === "golden") Rr = Math.max(Rr, 30);
     this.sun.position.copy(focus).addScaledVector(sunDir, 220); this.sun.target.position.copy(focus);
@@ -184,7 +188,7 @@ export class World {
     const pool = POOL[id];
     if (pool) { const pv = V(pool[0], pool[1], pool[2]).applyMatrix4(cam.matrixWorldInverse); TONE.uPool.value.set(pv.x, pv.y, pv.z, pool[3]); }
     else TONE.uPool.value.set(0, 0, 0, 0);
-    TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...K.bounce); TONE.uSat.value = K.sat;
+    TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...K.bounce); TONE.uSat.value = K.sat*(policy?.color.saturation??1);
     CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad;
     CHAR.uBodyGrad.value = L.bodyGrad; CHAR.uSideTint.value.set(...L.sideTint);
     // the hook's diamond close-ups: the hall sinks into shadow so the stone under its spotlight is the brightest thing
@@ -253,7 +257,8 @@ export class World {
     lam("rsShoe", () => ({ color: "#3a6ab8" })).color.set("#3a6ab8").lerp(new THREE.Color("#e8f6ff"), fl);
     void FLIP; void O;
     for (const m of P.lampMats) m.color.set(new THREE.Color(3.0, 2.4, 1.3));
-    for (const g of this.fgs) g.o.visible = f >= g.a && f < g.b && g.a < s.b && g.b > s.a;
+    for (const g of this.fgs) g.o.visible = !(policy?.environment.foreground==="clear-at-contact"&&f>=HOSE_UP) && f >= g.a && f < g.b && g.a < s.b && g.b > s.a;
+    if(policy&&s.set!==policy.space.set)throw Error("原 Rail 工作间与生成计划不同");
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     const ci = { pos: cam.position, right, sun: sunDir, fov: cam.fov };
@@ -262,6 +267,9 @@ export class World {
     try { stage(id, t - GHOST_LAG / FPS, ci); } catch { /* the real pass reports */ }
     ghostEnd();
     const st = stage(id, t, ci);
+    if(policy)console.log("RAIL_NATIVE "+JSON.stringify({frame:f,shot:id,set,prop:policy.prop.id,actor:policy.space.actor,
+      push,act:f>=HOSE_UP?"contact":"prepare",light:this.sun.intensity,ambient:this.hemi.intensity,sat:TONE.uSat.value,
+      foreground:!(policy.environment.foreground==="clear-at-contact"&&f>=HOSE_UP),actors:st.places.length,continuity:policy.continuity.state}));
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     let ai = 0;
     for (const p of st.places) {

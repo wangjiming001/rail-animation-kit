@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import {validateRailSkills} from '../upstream/claude-shorts-skills/skills/cartoon-3d-short/templates/rail/rail-skills.mjs';
+const [planFile, traceFile] = process.argv.slice(2);
+if (!planFile||!traceFile) throw Error('用法：node scripts/rail-native-check.mjs 生成.json 原渲染轨迹.json');
+const p=validateRailSkills(JSON.parse(fs.readFileSync(planFile,'utf8')));
+const rows=JSON.parse(fs.readFileSync(traceFile,'utf8'));
+if(!Array.isArray(rows)||rows.length<2||rows.some((r,i)=>i&&r.frame!==rows[i-1].frame+1))throw Error('原轨迹缺帧或无连续镜头');
+if(!rows.every(r=>r.set===p.space.set&&r.actor===p.space.actor&&r.prop===p.prop.id&&r.actors>0))throw Error('原入口实际人物、道具或布景不匹配');
+if(rows.some(r=>r.continuity!==p.continuity.state||r.push<0||r.push>p.story.push+1e-6)||rows.at(-1).push<=0)throw Error('原相机没有执行计划的推进');
+if(rows.some(r=>r.act==='contact'&&r.foreground))throw Error('触点被前景规则遮挡');
+if(rows.some(r=>r.light!==rows[0].light||r.ambient!==rows[0].ambient||r.sat!==rows[0].sat))throw Error('同一场光线或色卡跳变');
+console.log(JSON.stringify({frames:rows.length,fieldsChecked:['camera','cast','prop','set','foreground','light','color','state'],visualReview:'required',crossCameraReview:'not sampled',fullFilm:'not run'}));

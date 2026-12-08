@@ -1,3 +1,4 @@
+import {railSkills,railWebpack} from "./rail-skills-input.mjs";
 // Pre-render QA gate (cartoon-3d-short SKILL.md). MUST pass before every final render.
 // usage: node scripts/fx_gate.mjs <Composition> <outDir> [--frames 300,800] [--fx ink,lens,bloom,grade[,zoom]]
 //   1. dependencies: exactly one installed copy of three / postprocessing / @react-three/postprocessing
@@ -14,6 +15,7 @@ fs.mkdirSync(TMP, { recursive: true }); process.env.TEMP = process.env.TMP = TMP
 const { bundle } = await import("@remotion/bundler");
 const { renderStill, selectComposition } = await import("@remotion/renderer");
 
+const generated=railSkills();
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const [comp, outDir] = args;
@@ -53,9 +55,9 @@ const CHROME_CANDIDATES = [
 const browserExecutable = process.env.CHROME_PATH || CHROME_CANDIDATES.find((p) => fs.existsSync(p)) || null;
 const chromiumOptions = { gl: process.env.REMOTION_GL || "angle" };
 const PYTHON = process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
-const serveUrl = await bundle({ entryPoint: path.resolve(process.env.BRIDGE_ENTRY || "src/index.ts"), publicDir: path.resolve("public") });
+const serveUrl = await bundle({ entryPoint: path.resolve(process.env.BRIDGE_ENTRY || "src/index.ts"), publicDir: path.resolve("public"), ...(generated.railSkills ? {webpackOverride:railWebpack} : {}) });
 const still = async (frame, post, file) => {
-  const inputProps = { post };
+  const inputProps = { ...generated, post };
   const composition = await selectComposition({ serveUrl, id: comp, browserExecutable, chromiumOptions, inputProps });
   const logs = [];
   await renderStill({ composition, serveUrl, frame, output: file, imageFormat: "png", scale: 0.5, inputProps,

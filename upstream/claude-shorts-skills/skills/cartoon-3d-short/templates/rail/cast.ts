@@ -3,6 +3,7 @@
 // cardShade(); standing ones get a soft multiply contact blob. Effects (flashes, rings, the road cut, the band's
 // stamps, the tray) are unlit cards. Cards, effects and blobs live on the NOINK layer (no world ink on their quads).
 import * as THREE from "three";
+import {skillFor} from "./rail-skill-input";
 import { Pen, bodyFront, bodySide, fxPuff, fxCreak, fxContact, fxShadow, fxRing, Outfit, Expr, ExprIn, exprSnaps, FrontOpts, SideOpts, Prop, pullHand } from "./toon";
 import { GEORGE, GEORGE72, VANDY, VANDY_RED, TATE, TEAMSTER, boss, bossBare, brakeman, brakemanBare, fxHorse, fxLetterNo, fxCoins, fxCap, fxBowler, fxBlast, fxSparks, fxCord, fxPriceTag, fxDial, fxValve } from "./brakefx";
 import { fxGlowCol, fxSparkle } from "./diedfx";
@@ -617,7 +618,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (id === SH.george) {
         const blown = f >= BLOW;
         const up = f >= HOSE_UP;
-        stand(out, cam, t, C.george, AT.george, { expr: up ? "whistle" : f >= at(5, "twentytwo") ? "grin" : "smile", prop: "hose", reach: up ? smooth((f - HOSE_UP) / 6) : 0.15, swaps: [at(5, "George"), at(5, "twentytwo"), HOSE_UP] });
+        const policy=skillFor(id,SH.george);
+        stand(out, cam, t, C.george, policy?add(AT.george,[policy.space.offsetX,0,0]):AT.george, { expr: up ? "whistle" : f >= at(5, "twentytwo") ? "grin" : "smile", prop: policy?.prop.id??"hose", reach: up ? smooth((f - HOSE_UP) / 6) : 0.15, ...(policy?{headTilt:up?policy.story.lean:0,look:up?.45:.18}:{}), swaps: [at(5, "George"), at(5, "twentytwo"), HOSE_UP] });
         for (let k = 0; k < 6; k++) { puffAt(out, f, HOSE_UP + 4 + k * 5, add(AT.george, [0.42, 1.7, 0.3]), 0.7, 18, 0.3, 0.8); puffAt(out, f, HOSE_UP + 6 + k * 5, add(AT.george, [-0.3, 0.35, 0.35]), 0.8, 18, 0.2, -0.6); }
       } else {
         const n = LETTERS.filter((l) => f >= l).length;
