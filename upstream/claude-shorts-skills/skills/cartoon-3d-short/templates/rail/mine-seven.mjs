@@ -45,7 +45,7 @@ export function verifyMineSkillFrame(p,f){
  need(z.environment?.length===2&&z.environment.every((x,i)=>x.id===p.environment.ids[i]&&x.active&&eqV(x.world,i===0?p.environment.cratePosition:p.environment.paperPosition)),'environment');
  need(z.layout?.wallPieces>=20&&z.layout?.roofPieces>=10&&z.layout?.portalPieces>=9
   &&eqV(z.layout.lantern,p.environment.layout.lantern)&&eqV(z.layout.focus,p.environment.layout.keyPosition)
-  &&z.layout.localShadows===true,'environment');
+  &&z.layout.localShadows===true&&z.layout.materials?.plank===p.assets.cave?.plank?.sha256&&z.layout.materials?.rock===p.assets.cave?.rock?.sha256,'environment');
  need(eps(z.lighting?.key,p.lighting.keyIntensity)&&z.lighting.lamp>0&&z.lighting.keyAttached===true,'lighting');
  need(norm(z.color?.floor)===norm(p.color.floor)&&z.color.grade===p.color.grade&&z.color.gradeActive===true,'color');
  const u=p.continuity;

@@ -1,3 +1,4 @@
+import {verifyWorkshopSeven} from "../rail/workshop-seven.mjs";
 import {verifyMineSeven} from "../rail/mine-seven.mjs";
 import {verifyMinerFrames} from "../rail/mine-character.mjs";
 import {verifyAssetFrames} from "../rail/asset-policy.mjs";
@@ -50,6 +51,9 @@ if(generated.railSkills){
     verifyMineSeven(generated.railSkills,seen,first,last);
     verifyAssetFrames(generated.railSkills.assets.panSurface,seen,first,last);
     verifyMinerFrames(generated.railSkills.assets.character,seen,first,last);
+  }else if(process.env.RAIL_ENTRY_REQUIRE_ALL==='1'){
+    const seen=[...railFrames.values()].sort((a,b)=>a.frame-b.frame);
+    verifyWorkshopSeven(generated.railSkills,seen,range?.[0]??0,range?.[1]??composition.durationInFrames-1,railPost);
   }
   fs.writeFileSync(out.replace(/\.mp4$/, "_rail-native-trace.json"),JSON.stringify([...railFrames.values()].sort((a,b)=>a.frame-b.frame),null,2));
 }

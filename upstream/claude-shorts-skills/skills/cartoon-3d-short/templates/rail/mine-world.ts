@@ -1,3 +1,4 @@
+import {validateCaveAssets} from "./mine-environment-assets.mjs";
 import {buildSiftCave} from "./mine-set";
 import {minerIdentity,validateMinerBinding} from "./mine-character.mjs";
 import {staticFile} from "remotion";
@@ -56,9 +57,15 @@ async function loadBoundSurface(binding:any){
  texture.userData.railBinding=binding;
  return texture;
 }
-export async function mineTextures(p:any,binding:any,actor:any){
- const [cast,panSurface]=await Promise.all([loadCastTextures(p,actor),loadBoundSurface(binding)]);
- return {...cast,panSurface};
+export async function mineTextures(p:any,binding:any,actor:any,cave:any){
+ const env=validateCaveAssets(cave);
+ const load=async(k:string)=>{
+  const src=env[k], map=await new T.TextureLoader().loadAsync(staticFile(src.file));
+  map.colorSpace=T.SRGBColorSpace;map.userData.assetDigest=src.sha256;map.anisotropy=8;
+  return map;
+ };
+ const [cast,panSurface,cavePlank,caveRock]=await Promise.all([loadCastTextures(p,actor),loadBoundSurface(binding),load('plank'),load('rock')]);
+ return {...cast,panSurface,cavePlank,caveRock};
 }
 export function buildMine(p:any,tx:Record<string,T.Texture>,execution:any){
  const g=new T.Group(), c=p.palette, L=p.lights, k=p.setConfig;
@@ -92,7 +99,7 @@ export function buildMine(p:any,tx:Record<string,T.Texture>,execution:any){
   gritMap.wrapS=gritMap.wrapT=T.RepeatWrapping;gritMap.repeat.set(13,16);gritMap.anisotropy=8;
   (floor.material as T.MeshLambertMaterial).color.set(execution.color.floor);(floor.material as T.MeshLambertMaterial).map=gritMap;
   floor.receiveShadow=true;
-  cave=buildSiftCave(g,execution.environment.layout);
+  cave=buildSiftCave(g,execution.environment.layout,tx.cavePlank,tx.caveRock);
   for(let i=0;i<60;i++){
    const u=((i*37)%67)/67, vv=((i*23)%59)/59;
    const stone=mesh(g,new T.IcosahedronGeometry(.06+.074*u,0),lit(i%3===0?c.support:c.cream),-3.8+7.6*u,.004,-2.45+5.6*vv);
@@ -433,7 +440,7 @@ export function poseMine(w:ReturnType<typeof buildMine>,f:number,p:any,cam:T.Per
   prop:{rimColor:matColor(w.rim),rimVisible:w.rim.visible&&w.prop.visible},
   space:{actorOrigin:w.actor.position.toArray(),receiverDepth:bounds?bounds.max.z-bounds.min.z:0,receiverAttached:supports?.parent===w.g},
   layout:w.cave?{wallPieces:w.cave.retaining.children.length,roofPieces:w.cave.roof.children.length,portalPieces:w.cave.portals.children.length,
-   lantern:w.cave.lamp.getWorldPosition(v()).toArray(),focus:w.cave.focus.getWorldPosition(v()).toArray(),localShadows:w.cave.focus.castShadow}:null,
+   lantern:w.cave.lamp.getWorldPosition(v()).toArray(),focus:w.cave.focus.getWorldPosition(v()).toArray(),localShadows:w.cave.focus.castShadow,materials:w.cave.usedMaterials()}:null,
   environment:w.environment.map((m,i)=>({id:m.userData.railEnvironment,world:m.getWorldPosition(v()).toArray(),active:m.visible&&m.parent===w.g&&(m.material as T.MeshLambertMaterial).map===w.tx['context-'+i]})),
   lighting:{key:w.key.intensity,lamp:w.practical?.intensity,keyAttached:w.key.parent===w.g},
   color:{floor:matColor(w.liveFloor)},

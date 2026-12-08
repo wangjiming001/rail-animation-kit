@@ -9,7 +9,8 @@ Prepare original Rail word-timing fixture as required by the unmodified native s
 ```sh
 node scripts/rail-mine-asset-inventory.mjs <道具资产库> <inventory.json>
 node scripts/rail-stage-mine-character.mjs <prepared-mine-character-dir> <人物资产库> <character-binding.json>
-node scripts/rail-native-mine-plan.mjs <reviewed-mine-plan.json> <rail-profile.json> <inventory.json> <character-binding.json>
+python scripts/rail-stage-mine-environment.py <saved-cave.svg> <cave-binding.json>
+node scripts/rail-native-mine-plan.mjs <reviewed-mine-plan.json> <rail-profile.json> <inventory.json> <character-binding.json> <cave-binding.json>
 BRIDGE_ENTRY=native-mine-entry.tsx RAIL_REQUIRE_SKILLS=1 RAIL_SKILL_PLAN=<rail-profile.json> \
  node upstream/claude-shorts-skills/skills/cartoon-3d-short/templates/scripts/render_draft.mjs \
  NativeRailMine out/mine.mp4 <approved-mix-or-silent-fixture.wav> --scale .3
@@ -40,10 +41,12 @@ The native draft entry verifies the actual file digests. Each full-character fra
 ## Seven live checks for the mine entry
 Only the supported native mine profile is being verified here. Before rendering, it must provide all seven execution sections. After rendering, the draft uses actual camera data, the mapped pan and rim, a seated scene anchor, set dressing texture references and position, active lamps, color material and the Bridge grade effect, and continuous pan/rest/reach state. Static IDs in the original planning log alone are not counted. The draft blocks delivery if a check is absent or if expected parameters differ from the actual state. This technical test does not approve R's visual style, does not enable arbitrary story layouts, and does not modify the legacy default renderer.
 
-Preferred entry: `node scripts/render-seven-mine.mjs <rail-profile.json> <out.mp4> <mix.wav>`; it refuses a missing plan and will not fall back to the old renderer. To test further, run the diagnostic stills with `RAIL_SKILL_PLAN=... node scripts/rail-seven-visual-test.mjs <evidence-dir>` and measure the fixed-frame pairs with `python scripts/rail-seven-pixel-report.py <evidence-dir>`. The probes each change just one section (setup FOV, rim tone, actor placement, crate placement, key intensity, floor base color, or timing of the magnifier). Test values are not used in the delivered scene. Leave the original film and unsupported new-script profiles outside this approval.
+Preferred entry: `npm run render -- <rail-profile.json> <out.mp4> <mix.wav>`; it refuses a missing plan and will not fall back to the old renderer. To test further, run the diagnostic stills with `RAIL_SKILL_PLAN=... node scripts/rail-seven-visual-test.mjs <evidence-dir>` and measure the fixed-frame pairs with `python scripts/rail-seven-pixel-report.py <evidence-dir>`. The probes each change just one section (setup FOV, rim tone, actor placement, crate placement, key intensity, floor base color, or timing of the magnifier). Test values are not used in the delivered scene. Leave the original film and unsupported new-script profiles outside this approval.
 
 ## Applying the distilled cave layout, not merely selecting a wooden crate
 
 At R's ~28.8 s the retaining wall recedes along one side under a rough roof; the opening continues behind the staging area, with an in-frame practical and hard shadows falling onto ground. In the pan view the background does not disappear into a plain backdrop. These observations, plus the cave-recess component card (wall thickness, uneven ground, deeper darker opening and practical lighting), drive the supported `cave.retaining-gallery.v1` layout now. The previous environment test verified only that an indexed object was followed and could move; it was not verification of the cave layout.
 
 The entry requires the layout, and blocks if the constructed wall, roof, successive open frames, in-frame practical position, or shadow-light configuration did not bind. Props, character, cameras and acting remain as before. Roof and wall textures and shadows are new approximations; the stage is not the reference asset or proof of visual equivalence.
+
+For operating scope and execution receipts, see [the native entry contract](rail-native-entry-contract.md).

@@ -277,15 +277,14 @@ export class World {
     try { stage(id, t - GHOST_LAG / FPS, ci); } catch { /* the real pass reports */ }
     ghostEnd();
     const st = stage(id, t, ci);
-    if(policy)console.log("RAIL_NATIVE "+JSON.stringify({frame:f,shot:id,set,prop:policy.prop.id,actor:policy.space.actor,
-      push,act:f>=HOSE_UP?"contact":"prepare",light:this.sun.intensity,ambient:this.hemi.intensity,sat:TONE.uSat.value,
-      foreground:!(policy.environment.foreground==="clear-at-contact"&&f>=HOSE_UP),actors:st.places.length,continuity:policy.continuity.state}));
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     let ai = 0;
+    let nativePose: (typeof st.places)[number]["railPose"];
     for (const p of st.places) {
       const sc2 = p.scale ?? 1;
       if (!this.frustum.intersectsSphere(this.sph.set(this.v.set(p.x, p.y + 1.1 * sc2, p.z), 3.5))) continue;
       const a = this.actor(ai++);
+      if(policy&&p.railPose?.role===policy.space.actor)nativePose=p.railPose;
       const [w, h, k] = p.size ?? [300, 500, 0.5];
       a.r = this.pool.req(p.key, w, h, k, p.draw);
       a.mesh.visible = true;
@@ -295,6 +294,10 @@ export class World {
       a.mesh.castShadow = L.actorShadow;
     }
     for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;
+    if(policy)console.log("RAIL_NATIVE "+JSON.stringify({frame:f,shot:id,set,prop:policy.prop.id,actor:policy.space.actor,
+      push,act:f>=HOSE_UP?"contact":"prepare",light:this.sun.intensity,ambient:this.hemi.intensity,sat:TONE.uSat.value,
+      foreground:!(policy.environment.foreground==="clear-at-contact"&&f>=HOSE_UP),actors:st.places.length,continuity:policy.continuity.state,
+      camera:cam.position.toArray(),actualPose:nativePose,foregroundActual:this.fgs.filter(x=>x.o.visible).length}));
     // framing check (inputProps { frameCheck: true }): each character's card box projected to the screen, reported when
     // it is cut by a side or the top of the frame, or stands near a side (scripts/frame_check.mjs collects these lines)
     if ((getInputProps() as { frameCheck?: boolean }).frameCheck) {

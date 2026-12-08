@@ -199,7 +199,7 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   fx.lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
   fx.lens.cInf = d.cInf;
   gradeFor(fx.grade, mine?.color.grade ?? SHOTS[id - 1].light);
-  if(mine) console.log('RAIL_POST '+JSON.stringify({frame:f,grade:(fx.grade as any)._light,gradeAmount:fx.grade.amount,gradeActive:on.grade}));
+  if((getInputProps() as any).railSkills) console.log('RAIL_POST '+JSON.stringify({frame:f,grade:(fx.grade as any)._light,gradeAmount:fx.grade.amount,gradeActive:on.grade}));
   fx.grain.seed = f; // deterministic per frame
   fx.zoom.uniforms.get("strength")!.value = mine ? 0 : zoomBlurAt(f);
   fx.zoom.uniforms.get("warm")!.value = FLASHBACK.includes(id) ? 1 : 0;
@@ -227,7 +227,7 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number }> = ({ id, kit, 
 const MineBridge:React.FC = () => {
  const mine=mineProfile()!;
  const [tx,set]=useState<any>(null),[h]=useState(()=>delayRender("native mine assets"));
- useEffect(()=>{mineTextures(mine.plan,mine.assets.panSurface,mine.assets.character).then(x=>{set(x);continueRender(h);}).catch(e=>{console.error(e);continueRender(h);set({failure:String(e)})});},[h]);
+ useEffect(()=>{mineTextures(mine.plan,mine.assets.panSurface,mine.assets.character,mine.assets.cave).then(x=>{set(x);continueRender(h);}).catch(e=>{console.error(e);continueRender(h);set({failure:String(e)})});},[h]);
  if(tx?.failure)throw Error(tx.failure);
  return tx?<ShotView id={1} kit={tx} alpha={1}/>:null;
 };

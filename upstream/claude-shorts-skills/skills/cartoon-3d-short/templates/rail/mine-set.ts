@@ -2,19 +2,15 @@ import * as T from "three";
 
 // Components adapted from the cave kit's wall thickness, recess, timbers and practical-light rules.
 // This builds actual solids in one world. No original frames are projected into the set.
-export function buildSiftCave(parent:T.Group, layout:any){
+export function buildSiftCave(parent:T.Group, layout:any, plankLayer:T.Texture, rockLayer:T.Texture){
  const g=new T.Group();g.name='set.cave_recess/sift-gallery';parent.add(g);
  const b=(w:number,h:number,d:number,x:number,y:number,z:number,m:T.Material)=>{
   const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);o.castShadow=true;o.receiveShadow=true;return o;
  };
  let seed=37;const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
- const woodCanvas=document.createElement('canvas');woodCanvas.width=256;woodCanvas.height=128;
- const ctx=woodCanvas.getContext('2d')!;ctx.fillStyle='#c6ab92';ctx.fillRect(0,0,256,128);
- for(let i=0;i<530;i++){ctx.fillStyle=i%2?'#704b30':'#ffdec3';ctx.globalAlpha=.08+random()*.12;
-  ctx.fillRect(random()*256,random()*128,2+random()*140,i%3===0?1.5:.6);}
- const woodMap=new T.CanvasTexture(woodCanvas);woodMap.colorSpace=T.SRGBColorSpace;woodMap.anisotropy=4;
- const wood=(color:string)=>new T.MeshLambertMaterial({color,map:woodMap});
- const rockM=['#6d4e38','#805c44','#8f6649','#5d4334','#a17a60'].map(color=>new T.MeshLambertMaterial({color,flatShading:true,emissive:'#694732',emissiveIntensity:.27}));
+ if(!plankLayer?.userData.assetDigest||!rockLayer?.userData.assetDigest)throw Error('原 Rail 没有接到现成矿洞 SVG 图层');
+ const wood=(color:string)=>new T.MeshLambertMaterial({color,map:plankLayer});
+ const rockM=['#b58e73','#c3a086','#cfaa8f','#917b67','#d2b093'].map(color=>new T.MeshLambertMaterial({color,map:rockLayer,flatShading:true,emissive:'#694732',emissiveIntensity:.27}));
  const [wallX,zFront,zBack]=layout.retainingWall;
  const retaining=new T.Group();retaining.name='thick-wood-retaining-wall';retaining.position.set(wallX,0,(zBack+zFront)/2);g.add(retaining);
  const depth=zFront-zBack;
@@ -84,5 +80,11 @@ export function buildSiftCave(parent:T.Group, layout:any){
  focus.position.fromArray(layout.keyPosition);focus.target.position.fromArray(layout.keyTarget);
  focus.castShadow=true;focus.shadow.mapSize.set(2048,2048);focus.shadow.bias=-.00014;focus.shadow.normalBias=.012;
  focus.shadow.camera.near=.20;focus.shadow.camera.far=8;g.add(focus,focus.target);
- return {g,retaining,roof,portals,lamp,focus};
+ return {g,retaining,roof,portals,lamp,focus,usedMaterials:()=>{
+  const used=(group:T.Group,map:T.Texture)=>{
+   let bound=false; group.traverse(o=>{const m=o as T.Mesh;if(m.isMesh&&m.visible&&(m.material as T.MeshLambertMaterial)?.map===map)bound=true;});
+   return bound?map.userData.assetDigest:null;
+  };
+  return {plank:used(retaining,plankLayer),rock:used(roof,rockLayer)};
+ }};
 }

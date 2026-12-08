@@ -9,12 +9,13 @@
     "script": "node scripts/story-pipeline.mjs script",
     "director": "node scripts/story-pipeline.mjs director",
     "test": "node --test scripts/story-plan.test.mjs",
-    "render": "node rail/run.mjs",
+    "render": "node scripts/render-rail-native.mjs",
     "render:legacy-space": "npm run build && node render-rick-space-study.mjs",
     "qa": "python3 upstream/fahniazz/templates/scripts/short_qa.py",
     "render:station": "node scripts/render-station.mjs",
-    "render:rail": "node rail/run.mjs",
-    "render:rail:depth": "node rail/render-light-depth.mjs"
+    "render:rail": "node scripts/render-rail-native.mjs",
+    "render:rail:depth": "node rail/render-light-depth.mjs",
+    "render:experimental": "node rail/run.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",

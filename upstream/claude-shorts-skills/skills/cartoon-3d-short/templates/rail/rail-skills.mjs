@@ -1,3 +1,4 @@
+import {validateCaveAssets} from "./mine-environment-assets.mjs";
 import {mineWorldContract,validateMineContract} from "./mine-seven.mjs";
 import {validateMinerBinding} from "./mine-character.mjs";
 import {minePanSurface,resolveAsset,sameAsset} from "./asset-policy.mjs";
@@ -37,7 +38,7 @@ const mapFrames=()=>Array.from({length:128},(_,f)=>{
 function compileMine(brief){
  const p=brief.plan, inventory=brief.inventory;
  return {schema:1,id:'r.mine.sift-native.v1',shot:'mine-sift',narration:brief.narration,grade:'day',
-  ...mineWorldContract(p),frameMap:mapFrames(),plan:p,inventory,assets:{panSurface:resolveAsset(minePanSurface,inventory),character:validateMinerBinding(brief.character)}};
+  ...mineWorldContract(p),frameMap:mapFrames(),plan:p,inventory,assets:{panSurface:resolveAsset(minePanSurface,inventory),character:validateMinerBinding(brief.character),cave:validateCaveAssets(brief.cave)}};
 }
 function validateMine(s){
  validateMineContract(s);
@@ -52,6 +53,7 @@ function validateMine(s){
  bad(s.color?.id===p.paletteId&&p.selection.palette===p.paletteId&&/^#[a-f0-9]{6}$/i.test(p.palette?.floor));
  bad(sameAsset(s.assets?.panSurface,resolveAsset(minePanSurface,s.inventory)));
  bad(validateMinerBinding(s.assets?.character).id===s.space.actor);
+ validateCaveAssets(s.assets?.cave);
  bad(JSON.stringify(s.frameMap)===JSON.stringify(mapFrames()));
  return s;
 }

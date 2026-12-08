@@ -117,6 +117,7 @@ export type Place = {
   scale?: number; mirror?: boolean; yaw?: number; roll?: number; size?: [number, number, number];
   /** vertical stretch of the card about the soles (breath, squash and stretch) */
   sy?: number;
+  railPose?: {role:string;prop:string|null;reach:number|null};
 };
 export type FxPlace = { key: string; cw: number; ch: number; draw: (p: Pen) => void; x: number; y: number; z: number; w: number; h: number;
   flat?: boolean; rot?: number; mode?: "cut" | "soft" | "add"; tint?: number;
@@ -411,6 +412,7 @@ const stand = (out: Stage, cam: CamInfo, t: number, who: Who, at: V3, o: Opt = {
   const gy = onGround(at[0], at[1], at[2]);
   out.places.push(person(cam, who, at[0], gy, at[2], { side: false, mirror: false }, fo, {}, o.scale ?? 1, o.dark ?? 0));
   const pl = out.places[out.places.length - 1]; pl.sy = sy; pl.roll = (pl.roll ?? 0) + roll;
+  pl.railPose={role:who.okey,prop:fo.prop??null,reach:fo.reach??null};
   if (!o.noBlob && fo.mode !== "sit") blob(out, at[0], gy, at[2], o.scale ?? 1);
 };
 /** someone in profile facing world direction (dx, dz) (ears on the wall, pacing) */

@@ -8,10 +8,10 @@ export const railSkills = () => {
  const railSkills=validateRailSkills(JSON.parse(fs.readFileSync(p,'utf8')));
  if(railSkills.shot==='mine-sift'){
   const actor=railSkills.assets.character;
-  for(const x of [actor.clothing,...actor.expressions]){
+  for(const x of [actor.clothing,...actor.expressions,...Object.values(railSkills.assets.cave)]){
    const filename=path.resolve('public',x.file);
    if(!fs.existsSync(filename)||createHash('sha256').update(fs.readFileSync(filename)).digest('hex')!==x.sha256)
-    throw Error('摇盘矿工文件与入库记录不符，禁止换人：'+x.file);
+    throw Error('库里的人物或环境文件与绑定不符，禁止替换：'+x.file);
   }
    for(const part of railSkills.assets.panSurface.parts){
      const item=path.resolve('public',part.file);
