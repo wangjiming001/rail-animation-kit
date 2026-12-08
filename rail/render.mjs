@@ -17,12 +17,15 @@ const {bundle}=await import('@remotion/bundler');
 const {selectComposition,renderMedia,renderStill}=await import('@remotion/renderer');
 const entryPoint=fileURLToPath(new URL('./compose.tsx',import.meta.url));
 const url=await bundle({entryPoint,publicDir:path.join(folder,'public')});
-const traces=new Map();
-const opts={serveUrl:url,id:'RailFull',inputProps:{plan},browserExecutable:process.env.CHROME,forceIPv4:true,timeoutInMilliseconds:90000,chromiumOptions:{gl:'swangle'},onBrowserLog:l=>{if(l.text.startsWith('RAIL_FULL ')){const x=JSON.parse(l.text.slice(10));traces.set(x.f,x);}}};
+const traces=new Map(), volume=new Map();
+const opts={serveUrl:url,id:'RailFull',inputProps:{plan},browserExecutable:process.env.CHROME,forceIPv4:true,timeoutInMilliseconds:90000,chromiumOptions:{gl:'swangle'},onBrowserLog:l=>{if(l.text.startsWith('RAIL_FULL ')){const x=JSON.parse(l.text.slice(10));traces.set(x.f,x);}else if(l.text.startsWith('ROLE_VOLUME ')){const x=JSON.parse(l.text.slice(12));volume.set(x.f,x);}}};
 const composition=await selectComposition(opts);
 if(process.env.CHECK_FRAMES){
  for(const frame of process.env.CHECK_FRAMES.split(',').map(Number))await renderStill({...opts,composition,frame,output:path.join(folder,'F'+frame+'.png')});
 } else {
- await renderMedia({...opts,composition,codec:'h264',crf:17,concurrency:4,outputLocation:path.join(folder,'picture.mp4'),onProgress:({renderedFrames:f})=>{if(f%60===0)console.log('frame',f)}});
+ const pending=path.join(folder,'picture-pending.mp4');
+ await renderMedia({...opts,composition,codec:'h264',crf:17,concurrency:4,outputLocation:pending,onProgress:({renderedFrames:f})=>{if(f%60===0)console.log('frame',f)}});
+ if(plan.setConfig.characterFit?.solid==='top-hat.v1'){if(volume.size!==plan.frames)throw Error('人物体积记录未覆盖全片');fs.writeFileSync(path.join(folder,'role-volume.json'),JSON.stringify([...volume.values()].sort((a,b)=>a.f-b.f),null,2));}
  fs.writeFileSync(path.join(folder,'render-trace.json'),JSON.stringify([...traces.values()].sort((a,b)=>a.f-b.f),null,2));
+ fs.renameSync(pending,path.join(folder,'picture.mp4'));
 }

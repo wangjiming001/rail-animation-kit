@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {checkPerformance} from './performance.mjs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 
@@ -16,6 +17,7 @@ const intents=JSON.parse(fs.readFileSync(new URL('./styles.json',import.meta.url
 const labels=['文案/表演/运镜','关键道具','空间/人物站位','环境道具','灯光','配色','换机位复验'];
 
 export function preflight(folder,plan,{baseline,change,reference}={}){
+ checkPerformance(plan);
  const picked=intents[plan.selection?.intent];
  ok(picked&&picked.set===plan.set&&picked.lighting===plan.lightingId&&picked.palette===plan.paletteId,'出片被拦：场景、灯光和配色未按剧情用途选定');
  if(picked.set==='set.cave_recess')ok(plan.setConfig?.type==='mine'&&plan.setConfig.receiver==='r-mine-wood-barrel'&&plan.setConfig.receiverColors?.length>=3&&Array.isArray(plan.lights?.lampTarget)&&plan.lights.lampIntensity>0,'矿道镜头缺接砂桶或盘内照明');
@@ -34,7 +36,7 @@ export function preflight(folder,plan,{baseline,change,reference}={}){
  let end=0;
  for(const d of plan.decisions){
   ok(d.in===end&&Number.isInteger(d.out)&&d.out>d.in&&d.out<=plan.frames,'换机位：镜头不连续 '+d.id);
-  ok(['setup','hands','reaction'].includes(d.view)&&object(plan.cameras[d.view])&&present(d.newInfo)&&d.mustShow?.length,'运镜：镜头缺必看信息或可用机位 '+d.id);
+  ok(['setup','hands','detail','reaction'].includes(d.view)&&object(plan.cameras[d.view])&&present(d.newInfo)&&d.mustShow?.length,'运镜：镜头缺必看信息或可用机位 '+d.id);
   if(d.event)ok(plan.eventFrames[d.event]===d.eventFrame&&d.eventFrame>=d.in&&d.readUntil>=d.eventFrame&&d.readUntil<=d.out,'运镜：事件偏离镜头 '+d.id);
   end=d.out;
  }
@@ -49,8 +51,8 @@ export function preflight(folder,plan,{baseline,change,reference}={}){
  const context=plan.surroundIds.map((_,i)=>asset('context-'+i+'.svg'));
  const audio=[...plan.voices.map((_,i)=>asset('voice-'+i+'.wav')),...plan.sounds.map(s=>asset(s.id+'.wav'))];
  const sections=[
-  {decisions:plan.decisions,action:plan.actionId,curves:plan.curves,events:plan.eventFrames,voices:plan.voices,sounds:plan.sounds,heads,audio},
-  {id:plan.propId,asset:asset('hero.svg')},
+  {decisions:plan.decisions,action:plan.actionId,curves:plan.curves,performance:plan.performance,events:plan.eventFrames,voices:plan.voices,sounds:plan.sounds,heads,audio},
+  {id:plan.propId,treatment:plan.propTreatment,asset:asset('hero.svg')},
   {id:plan.set,role:plan.actorId,setConfig:Object.fromEntries(Object.entries(plan.setConfig).filter(([k])=>k!=='contextProps')),cameras:plan.cameras,body:asset('body.svg')},
   {ids:plan.surroundIds,context},
   {id:plan.lightingId,settings:plan.lights},
